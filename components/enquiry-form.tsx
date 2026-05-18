@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 type EnquiryFormProps = {
   context: string;
   title?: string;
@@ -26,6 +28,41 @@ export function EnquiryForm({
   submitLabel = "Send enquiry",
   className
 }: EnquiryFormProps) {
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload = new URLSearchParams();
+
+    for (const [key, value] of formData.entries()) {
+      payload.append(key, String(value));
+    }
+
+    setStatus("submitting");
+
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: payload.toString()
+      });
+
+      if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
+      }
+
+      form.reset();
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  }
+
   return (
     <form
       className={`panel enquiry-form${className ? ` ${className}` : ""}`}
@@ -34,6 +71,7 @@ export function EnquiryForm({
       action="/contact"
       data-netlify="true"
       netlify-honeypot="bot-field"
+      onSubmit={handleSubmit}
     >
       <input type="hidden" name="form-name" value="pronto-enquiry" />
       <input type="hidden" name="page-context" value={context} />
@@ -110,12 +148,24 @@ export function EnquiryForm({
       </div>
 
       <div className="enquiry-form-footer">
-        <p className="muted">
-          Indicative results do not guarantee approval. Final terms depend on review,
-          affordability, valuation, documentation, and approval.
-        </p>
+        <div className="enquiry-status">
+          <p className="muted">
+            Indicative results do not guarantee approval. Final terms depend on review,
+            affordability, valuation, documentation, and approval.
+          </p>
+          {status === "success" ? (
+            <p className="form-feedback form-feedback-success">
+              Your enquiry has been sent. Pronto Capital can follow up from here.
+            </p>
+          ) : null}
+          {status === "error" ? (
+            <p className="form-feedback form-feedback-error">
+              Submission failed. Please try again in a moment or use the email contact option.
+            </p>
+          ) : null}
+        </div>
         <button type="submit" className="button">
-          {submitLabel}
+          {status === "submitting" ? "Sending..." : submitLabel}
         </button>
       </div>
     </form>

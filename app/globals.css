@@ -1149,8 +1149,27 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+.enquiry-status {
+  display: grid;
+  gap: 0.55rem;
+}
+
 .enquiry-form-footer .muted {
   max-width: 44rem;
+}
+
+.form-feedback {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.form-feedback-success {
+  color: #17692d;
+}
+
+.form-feedback-error {
+  color: #b91c1c;
 }
 
 .modal-backdrop {
