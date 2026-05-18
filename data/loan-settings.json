@@ -1,0 +1,16 @@
+{
+  "monthlyInterestRate": 2.8,
+  "processingFeeRate": 5,
+  "legalFeeRate": 1.5,
+  "insuranceFeeRate": 1.5,
+  "monthlyAdministrationFee": 100000,
+  "trackingFeeMonthly": 0,
+  "parkingFeePerDay": 5000,
+  "securityRegistrationFee": 225000,
+  "stampDutyFee": 15000,
+  "decaveatingFee": 100000,
+  "minimumAmount": 1000000,
+  "maximumAmount": 60000000,
+  "defaultTermMonths": 6,
+  "updatedAt": "2026-05-17T00:00:00.000Z"
+}
