@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 type EnquiryFormProps = {
   context: string;
   title?: string;
@@ -26,21 +28,60 @@ export function EnquiryForm({
   submitLabel = "Send enquiry",
   className
 }: EnquiryFormProps) {
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setStatus("submitting");
+
+    const formData = new FormData(e.currentTarget);
+
+    try {
+      const response = await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formData as unknown as Record<string, string>).toString()
+      });
+
+      if (response.ok) {
+        setStatus("success");
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "success") {
+    return (
+      <div className={`panel enquiry-form${className ? ` ${className}` : ""}`}>
+        <div className="enquiry-form-header">
+          <p className="eyebrow">Enquiry received</p>
+          <h2>Thank you for reaching out.</h2>
+          <p className="feature-copy">
+            The Pronto Capital team will review your enquiry and follow up with the right next step.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form
       className={`panel enquiry-form${className ? ` ${className}` : ""}`}
       name="pronto-enquiry"
       method="POST"
-      action="/contact"
       data-netlify="true"
       netlify-honeypot="bot-field"
+      onSubmit={handleSubmit}
     >
       <input type="hidden" name="form-name" value="pronto-enquiry" />
       <input type="hidden" name="page-context" value={context} />
       <input type="hidden" name="subject" value="Pronto Capital loan enquiry" />
       <p hidden>
         <label>
-          Don’t fill this out if you’re human: <input name="bot-field" />
+          Don't fill this out if you're human: <input name="bot-field" />
         </label>
       </p>
 
@@ -110,12 +151,17 @@ export function EnquiryForm({
       </div>
 
       <div className="enquiry-form-footer">
+        {status === "error" && (
+          <p className="muted" style={{ color: "var(--color-error, red)" }}>
+            Something went wrong. Please try again or email us directly.
+          </p>
+        )}
         <p className="muted">
           Indicative results do not guarantee approval. Final terms depend on review,
           affordability, valuation, documentation, and approval.
         </p>
-        <button type="submit" className="button">
-          {submitLabel}
+        <button type="submit" className="button" disabled={status === "submitting"}>
+          {status === "submitting" ? "Sending…" : submitLabel}
         </button>
       </div>
     </form>
