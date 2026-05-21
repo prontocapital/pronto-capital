@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { loanProducts } from "@/lib/loan-products";
 
 type EnquiryFormProps = {
   context: string;
@@ -8,27 +9,43 @@ type EnquiryFormProps = {
   intro?: string;
   submitLabel?: string;
   className?: string;
+  defaults?: {
+    loanType?: string;
+    targetAmount?: string;
+    repaymentPeriod?: string;
+    message?: string;
+    amountMin?: number;
+    amountMax?: number;
+  };
+  lockLoanType?: boolean;
 };
 
-const loanTypes = [
-  "Emergency Express Loan",
-  "School Fees Loan",
-  "Motor Vehicle Loan",
-  "Bridge Business Loan",
-  "Invoice Financing / LPO Loan",
-  "Side Hustle Loan",
-  "Home Improvement Loan",
-  "Personal Loan"
-];
+const loanTypes = loanProducts.map((product) => product.name);
 
 export function EnquiryForm({
   context,
   title = "Make an enquiry",
   intro = "Share a few details and the Pronto team can follow up with the right next step.",
   submitLabel = "Send enquiry",
-  className
+  className,
+  defaults,
+  lockLoanType = false
 }: EnquiryFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const initialAmount = Number((defaults?.targetAmount ?? "").replace(/[^\d]/g, "")) || 5_000_000;
+  const amountMin = defaults?.amountMin ?? 1_000_000;
+  const amountMax = defaults?.amountMax ?? 60_000_000;
+  const [selectedAmount, setSelectedAmount] = useState(
+    Math.min(Math.max(initialAmount, amountMin), amountMax)
+  );
+
+  function formatCurrency(value: number) {
+    return new Intl.NumberFormat("en-UG", {
+      style: "currency",
+      currency: "UGX",
+      maximumFractionDigits: 0
+    }).format(value);
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,26 +123,43 @@ export function EnquiryForm({
 
         <label className="field">
           <span>Loan type</span>
-          <select name="loan_type" defaultValue="" required>
-            <option value="" disabled>
-              Select a loan type
-            </option>
-            {loanTypes.map((loanType) => (
-              <option key={loanType} value={loanType}>
-                {loanType}
+          {lockLoanType && defaults?.loanType ? (
+            <>
+              <input type="hidden" name="loan_type" value={defaults.loanType} />
+              <input type="text" value={defaults.loanType} readOnly aria-readonly="true" />
+            </>
+          ) : (
+            <select name="loan_type" defaultValue={defaults?.loanType ?? ""} required>
+              <option value="" disabled>
+                Select a loan type
               </option>
-            ))}
-          </select>
+              {loanTypes.map((loanType) => (
+                <option key={loanType} value={loanType}>
+                  {loanType}
+                </option>
+              ))}
+            </select>
+          )}
         </label>
 
         <label className="field">
           <span>Target amount (UGX)</span>
-          <input type="text" name="target_amount" inputMode="numeric" />
+          <input type="hidden" name="target_amount" value={String(selectedAmount)} />
+          <input
+            type="range"
+            min={amountMin}
+            max={amountMax}
+            step={500000}
+            value={selectedAmount}
+            onChange={(event) => setSelectedAmount(Number(event.target.value))}
+            aria-label="Target amount"
+          />
+          <input type="text" value={formatCurrency(selectedAmount)} readOnly aria-readonly="true" />
         </label>
 
         <label className="field">
           <span>Preferred repayment period</span>
-          <select name="repayment_period" defaultValue="">
+          <select name="repayment_period" defaultValue={defaults?.repaymentPeriod ?? ""}>
             <option value="" disabled>
               Select a period
             </option>
@@ -142,7 +176,7 @@ export function EnquiryForm({
             name="message"
             rows={5}
             placeholder="Tell Pronto about the purpose, urgency, or any details that can help."
-            required
+            defaultValue={defaults?.message}
           />
         </label>
       </div>

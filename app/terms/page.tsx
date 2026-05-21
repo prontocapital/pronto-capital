@@ -21,7 +21,7 @@ const termsSections = [
   {
     title: "3. Website content and no automatic approval",
     body: [
-      "Product descriptions, indicative loan sizes, sample instalments, calculators, examples, and turnaround times on this website are for general information only. They do not amount to guaranteed loan approval, an unconditional offer to lend, or financial advice tailored to your circumstances.",
+      "Product descriptions, indicative estimates, sample instalments, calculators, examples, and turnaround times on this website are for general information only. They do not amount to guaranteed loan approval, an unconditional offer to lend, or financial advice tailored to your circumstances.",
       "Any loan remains subject to know-your-customer checks, affordability assessment, collateral review, valuation, fraud screening, credit reference checks where applicable, internal approval, and execution of a written or electronic loan agreement."
     ]
   },

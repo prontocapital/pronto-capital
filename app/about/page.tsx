@@ -1,18 +1,19 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { faqItems } from "@/data/faqs";
 
 const values = [
   {
-    title: "Speed with context",
-    body: "Pronto Capital is built for clients who need a quick response without losing sight of affordability, documentation, and fit."
+    title: "Speed with credit discipline",
+    body: "Pronto Capital is built for borrowers who need a quick response without losing sight of affordability, documentation, and fit."
   },
   {
-    title: "Straightforward product design",
-    body: "The lending offer is shaped around practical needs such as school fees, business cash flow, emergencies, home upgrades, and vehicle-backed finance."
+    title: "Loan products for practical borrowing needs",
+    body: "The lending offer is structured around real financing needs such as school fees, business cash flow, emergencies, home upgrades, and vehicle-backed borrowing."
   },
   {
-    title: "Clarity early in the journey",
-    body: "We believe a strong first step should explain indicative charges, likely repayments, and next requirements before deeper review starts."
+    title: "Clarity before commitment",
+    body: "Borrowers should understand indicative charges, likely repayments, and the next requirements before moving into deeper credit review."
   }
 ];
 
@@ -32,11 +33,11 @@ export default function AboutPage() {
         <div className="page-hero-panel page-hero-media about-hero-media">
           <div className="shell page-hero-content">
             <p className="eyebrow eyebrow-light">About Pronto Capital</p>
-            <h1 className="section-title">Short-term lending designed to feel clear, responsive, and practical.</h1>
+            <h1 className="section-title">Short-term lending built for speed, transparency, and responsible approvals.</h1>
             <p className="lede">
               Pronto Capital supports individuals and businesses that need timely access to funding.
-              The focus is not only on speed, but also on helping clients understand the likely
-              shape of a facility before they commit to a full application path.
+              The approach combines fast response times with clear loan terms, practical guidance,
+              and a credit process built around responsible lending.
             </p>
             <div className="hero-actions">
               <a className="button" href="/#calculator">
@@ -68,7 +69,7 @@ export default function AboutPage() {
         <div className="shell split-panel">
           <div className="panel panel-brand">
             <p className="eyebrow">Our approach</p>
-            <h2 className="section-title">Clear guidance first, full review where it matters.</h2>
+            <h2 className="section-title">Clear borrowing guidance first, full credit review where it matters.</h2>
             <ol className="process-list">
               {approach.map((step) => (
                 <li key={step}>{step}</li>
@@ -78,11 +79,11 @@ export default function AboutPage() {
 
           <div className="panel panel-outline">
             <p className="eyebrow">What clients can expect</p>
-            <h3>A practical process built around understanding before commitment.</h3>
+            <h3>A lending process designed to build confidence before commitment.</h3>
             <p className="feature-copy">
-              A good lending experience should not feel rushed or confusing. Pronto Capital aims to
-              make the first interaction feel simple while still respecting the review and approval
-              standards that matter in responsible lending.
+              A strong lending experience should feel clear, transparent, and well explained.
+              Pronto Capital keeps the first step simple while maintaining the review and approval
+              standards that matter in responsible credit.
             </p>
             <div className="policy-grid">
               <div className="policy-item">
@@ -102,6 +103,29 @@ export default function AboutPage() {
                 <strong>Depends on valuation, affordability, documentation, and approval</strong>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-tight">
+        <div className="shell">
+          <div className="section-heading-row">
+            <div className="section-heading">
+              <p className="eyebrow">FAQ preview</p>
+              <h2 className="section-title">Common borrowing questions we answer early.</h2>
+            </div>
+            <a className="button-ghost" href="/faq">
+              Open FAQ page
+            </a>
+          </div>
+
+          <div className="faq-grid">
+            {faqItems.slice(0, 3).map((item) => (
+              <article key={item.question} className="panel faq-card">
+                <h3>{item.question}</h3>
+                <p className="feature-copy">{item.answer}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

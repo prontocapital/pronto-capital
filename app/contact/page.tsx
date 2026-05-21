@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 
 const contactSteps = [
   "Choose the loan type that best matches your need.",
-  "Work out an indicative amount and repayment direction using the calculator.",
+  "Work out an estimate and repayment direction using the calculator.",
   "Prepare your logbook details and the supporting documents required for review.",
   "Send an enquiry so the team can guide the next step."
 ];

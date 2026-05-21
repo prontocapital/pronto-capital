@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ScrollRevealManager } from "@/components/scroll-reveal-manager";
+import { WhatsAppChatButton } from "@/components/whatsapp-chat-button";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className={poppins.className}>
         <ScrollRevealManager />
         {children}
+        <WhatsAppChatButton />
       </body>
     </html>
   );

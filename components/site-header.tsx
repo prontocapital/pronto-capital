@@ -42,14 +42,20 @@ export function SiteHeader() {
           <a href="/#products" onClick={closeMenu}>
             Products
           </a>
-          <a href="/#calculator" onClick={closeMenu}>
-            Calculator
-          </a>
           <a href="/#process" onClick={closeMenu}>
             How It Works
           </a>
-          <a href="/#faq" onClick={closeMenu}>
+          <a href="/#calculator" onClick={closeMenu}>
+            Calculator
+          </a>
+          <a href="/faq" onClick={closeMenu}>
             FAQ
+          </a>
+          <a href="/gallery" onClick={closeMenu}>
+            Gallery
+          </a>
+          <a href="/blog" onClick={closeMenu}>
+            Blog
           </a>
           <a href="/contact" onClick={closeMenu}>
             Contact
