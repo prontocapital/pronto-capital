@@ -80,15 +80,6 @@ export function LoanProductCard({ product }: Props) {
 
         <p className="muted product-flyer-helper">{product.helper}</p>
 
-        <div className="product-flyer-audience">
-          {product.audience.slice(0, 3).map((item) => (
-            <div key={item.label} className="product-flyer-audience-item" aria-label={item.label}>
-              <ProductIcon name={item.icon} />
-              <span>{item.label}</span>
-            </div>
-          ))}
-        </div>
-
         <div className="product-flyer-actions">
           <Link className="button-ghost" href={`/products/${product.id}`}>
             View details

@@ -1120,36 +1120,6 @@ input[type="range"] {
   line-height: 1.5;
 }
 
-.product-flyer-audience {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-  padding: 0.75rem;
-  border-radius: 18px;
-  background:
-    linear-gradient(135deg, rgba(41, 162, 71, 0.1), rgba(3, 55, 141, 0.06)),
-    rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(3, 55, 141, 0.1);
-}
-
-.product-flyer-audience-item {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  text-align: center;
-  color: var(--primary-strong);
-  font-size: 0.75rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-}
-
-.product-flyer-audience-item svg {
-  width: 1.3rem;
-  height: 1.3rem;
-  color: var(--product-accent);
-}
-
 .product-flyer-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
