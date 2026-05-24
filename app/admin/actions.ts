@@ -1,14 +1,18 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { getLoanSettings, saveLoanSettings } from "@/lib/loan-settings";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/nextauth";
 
 function parseNumber(formData: FormData, key: string) {
   return Number(formData.get(key));
 }
 
 export async function updateLoanSettings(formData: FormData) {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/admin/login");
+
   const currentSettings = await getLoanSettings();
 
   const nextSettings = {
@@ -44,10 +48,4 @@ export async function updateLoanSettings(formData: FormData) {
   });
 
   redirect("/admin?status=success");
-}
-
-export async function logoutAdmin() {
-  const cookieStore = await cookies();
-  cookieStore.delete("pronto-admin-session");
-  redirect("/admin/login");
 }

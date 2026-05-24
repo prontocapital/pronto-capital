@@ -162,7 +162,7 @@ export default async function HomePage() {
               </div>
               <div className="about-point">
                 <strong>Clear expectations</strong>
-                <span>Clients see requirements, next steps, and repayment direction before full review.</span>
+                <span>Clients get a quick overview, with details available on each product page.</span>
               </div>
             </div>
           </div>
@@ -198,8 +198,8 @@ export default async function HomePage() {
             <p className="eyebrow">Product suite</p>
             <h2 className="section-title">Loan products for urgent cash needs and business growth.</h2>
             <p className="lede">
-              Compare the full Pronto loan range, review the key requirements and benefits, and move
-              directly into an estimate for the facility that best fits your borrowing need.
+              Browse the full Pronto loan range, view quick summaries, and open each product to see
+              requirements, benefits, and next steps before you apply.
             </p>
           </div>
 

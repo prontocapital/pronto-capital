@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { loginAdmin } from "@/app/admin/login/actions";
+import { AdminLoginForm } from "@/app/admin/login/login-form";
 
 type Props = {
   searchParams: Promise<{
@@ -18,29 +17,9 @@ export default async function AdminLoginPage({ searchParams }: Props) {
         <p className="eyebrow">Restricted access</p>
         <h1>Admin login</h1>
         <p className="muted">
-          This is a scaffold login backed by <code>ADMIN_PASSWORD</code>. Replace it with proper
-          auth before production.
+          Sign in to manage calculator pricing settings.
         </p>
-
-        {params.error === "invalid" ? (
-          <div className="flash flash-error">Password incorrect.</div>
-        ) : null}
-
-        <form action={loginAdmin}>
-          <input type="hidden" name="next" value={nextPath} />
-          <label className="field">
-            Password
-            <input name="password" type="password" required />
-          </label>
-          <div className="status-row">
-            <Link className="button-ghost" href="/">
-              Back to site
-            </Link>
-            <button className="button" type="submit">
-              Sign in
-            </button>
-          </div>
-        </form>
+        <AdminLoginForm nextPath={nextPath} />
       </div>
     </main>
   );

@@ -1,5 +1,6 @@
-import { logoutAdmin, updateLoanSettings } from "@/app/admin/actions";
+import { updateLoanSettings } from "@/app/admin/actions";
 import { getLoanSettings } from "@/lib/loan-settings";
+import { AdminLogoutButton } from "@/app/admin/logout-button";
 
 type Props = {
   searchParams: Promise<{
@@ -22,11 +23,7 @@ export default async function AdminPage({ searchParams }: Props) {
               website calculator.
             </p>
           </div>
-          <form action={logoutAdmin}>
-            <button className="button-ghost" type="submit">
-              Log out
-            </button>
-          </form>
+          <AdminLogoutButton />
         </div>
 
         {params.status === "success" ? (
