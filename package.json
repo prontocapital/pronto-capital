@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "validate": "npm run lint && npm run build",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "admin:set-password": "tsx scripts/admin-set-password.ts"
   },
@@ -23,6 +24,8 @@
     "@types/node": "22.15.21",
     "@types/react": "19.1.5",
     "@types/react-dom": "19.1.5",
+    "eslint": "^9.30.0",
+    "eslint-config-next": "^16.2.6",
     "tsx": "^4.20.5",
     "typescript": "5.8.3"
   }
