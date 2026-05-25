@@ -8,77 +8,91 @@ type Props = {
 };
 
 function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-UG", {
-    style: "currency",
-    currency: "UGX",
+  if (value >= 1_000_000) {
+    return `UGX ${new Intl.NumberFormat("en-UG", {
+      maximumFractionDigits: 1
+    }).format(value / 1_000_000)}M`;
+  }
+
+  return `UGX ${new Intl.NumberFormat("en-UG", {
     maximumFractionDigits: 0
-  }).format(value);
+  }).format(value)}`;
+}
+
+function formatTurnaround(value: string) {
+  if (value.toLowerCase().includes("12")) {
+    return "12 HRS";
+  }
+
+  if (value.toLowerCase().includes("24")) {
+    return "24 HRS";
+  }
+
+  return value;
 }
 
 export function LoanProductCard({ product }: Props) {
+  const titleLines = product.flyerTitleLines ?? [product.name];
+  const primaryBenefits = product.benefits.slice(0, 2);
+
   return (
     <article className={`product-flyer-card product-card-${product.id}`}>
       <Link className="product-flyer-link" href={`/products/${product.id}`} aria-label={`View ${product.name} details`}>
         <div
-          className={`product-flyer-media${product.flyerMode === "composed" ? " product-flyer-media-composed" : ""}`}
+          className="product-flyer-media"
           aria-label={`${product.name} product flyer`}
         >
           <img
             src={product.flyerImage}
             alt={product.flyerAlt}
             loading="lazy"
-            style={product.flyerImagePosition ? { objectPosition: product.flyerImagePosition } : undefined}
           />
-
-          {product.flyerMode === "composed" ? (
-            <div className="product-poster-overlay">
-              <div className="product-poster-copy">
-                <div className="product-poster-brand">
-                  <span className="product-poster-brand-primary">PRONTO</span>
-                  <span className="product-poster-brand-accent">CAPITAL</span>
-                </div>
-                <div className="product-poster-title">
-                  {(product.flyerTitleLines ?? [product.name]).map((line, index) => (
-                    <span
-                      key={line}
-                      className={
-                        index === 0 ? "product-poster-title-primary" : "product-poster-title-accent"
-                      }
-                    >
-                      {line}
-                    </span>
-                  ))}
-                </div>
-                {product.flyerBadge ? <span className="product-poster-badge">{product.flyerBadge}</span> : null}
-                {product.flyerTagline ? <p className="product-poster-tagline">{product.flyerTagline}</p> : null}
-              </div>
-
-              <div className="product-poster-panel">
-                {product.benefits.slice(0, 2).map((item) => (
-                  <div key={item.label} className="product-poster-panel-item">
-                    <ProductIcon name={item.icon} />
-                    <span>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </div>
       </Link>
 
       <div className="product-flyer-summary">
+        <div className="product-card-copy">
+          <Link className="product-title-link" href={`/products/${product.id}`}>
+            <h3 className="product-poster-title">
+              {titleLines.map((line, index) => (
+                <span
+                  key={`${product.id}-${line}`}
+                  className={index === 0 ? "product-poster-title-primary" : "product-poster-title-accent"}
+                >
+                  {index > 0 ? " " : ""}
+                  {line}
+                </span>
+              ))}
+            </h3>
+          </Link>
+
+          {product.flyerBadge ? <span className="product-poster-badge">{product.flyerBadge}</span> : null}
+          <p className="product-poster-tagline">{product.flyerTagline ?? product.summary}</p>
+        </div>
+
         <div className="product-flyer-facts">
           <div className="product-flyer-fact">
-            <span className="product-flyer-label">Amount</span>
-            <strong>Up to {formatCurrency(product.maxAmount)}</strong>
+            <span className="product-flyer-label">Up to</span>
+            <strong>{formatCurrency(product.maxAmount)}</strong>
           </div>
           <div className="product-flyer-fact">
-            <span className="product-flyer-label">Turnaround</span>
-            <strong>{product.turnaround}</strong>
+            <span className="product-flyer-label">Decision in</span>
+            <strong>{formatTurnaround(product.turnaround)}</strong>
+          </div>
+          <div className="product-flyer-fact">
+            <span className="product-flyer-label">Best for</span>
+            <strong>{product.audience[0]?.label ?? product.helper}</strong>
           </div>
         </div>
 
-        <p className="muted product-flyer-helper">{product.helper}</p>
+        <div className="product-benefit-list" aria-label={`${product.name} benefits`}>
+          {primaryBenefits.map((item) => (
+            <div key={item.label} className="product-benefit-item">
+              <ProductIcon name={item.icon} />
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </div>
 
         <div className="product-flyer-actions">
           <Link className="button-ghost" href={`/products/${product.id}`}>

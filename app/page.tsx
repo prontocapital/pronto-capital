@@ -1,70 +1,139 @@
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 import { LoanProductCard } from "@/components/loan-product-card";
 import { LoanCalculator } from "@/components/loan-calculator";
+import { ProductIcon } from "@/components/product-icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { blogPosts } from "@/data/blog-posts";
-import { faqItems } from "@/data/faqs";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { loanProducts } from "@/lib/loan-products";
 
 const proofStats = [
   {
+    icon: "briefcase",
     value: "9 loan products",
     label: "Loan solutions tailored to emergencies, school fees, business growth, vehicles, working capital, and personal needs"
   },
   {
+    icon: "clock",
     value: "Fast approvals",
     label: "Emergency requests can move the same day on a complete file"
   },
   {
+    icon: "document",
     value: "Transparent terms",
     label: "Clear requirements, indicative pricing, and repayment guidance before full processing"
   }
-];
+] as const;
 
 const testimonials = [
   {
+    icon: "shop",
     quote:
       "The estimate made the conversation much easier because I already understood the likely fees and repayment before sending documents.",
     person: "Business owner",
     context: "Gumite Business Loan enquiry"
   },
   {
+    icon: "school",
     quote:
       "The page feels direct and practical. It explains what is needed without hiding the conditions behind vague sales language.",
     person: "Salaried client",
     context: "Kalekke Kasome enquiry"
   },
   {
+    icon: "clock",
     quote:
       "What stands out is the speed and clarity. You can quickly tell whether the product suits your need before going deeper.",
     person: "Returning prospect",
     context: "Emergency Express enquiry"
   }
-];
+] as const;
 
 const advantagePoints = [
   {
+    icon: "wallet",
     title: "Know the likely loan structure early",
     body: "Borrowers can review indicative charges, expected cash received, and repayment direction before committing to a full application."
   },
   {
+    icon: "hands",
     title: "Loans built around real borrowing needs",
     body: "The product range is structured around common financing needs such as school fees, business cash flow, emergency funding, and vehicle acquisition."
   },
   {
+    icon: "shield",
     title: "A credit process with clear standards",
     body: "The application journey stays simple upfront while making it clear that valuation, affordability, and documentation determine final approval."
   }
-];
+] as const;
+
+const aboutPoints = [
+  {
+    icon: "clock",
+    title: "Fast response",
+    body: "Emergency requests can move within 12 hours on a complete file."
+  },
+  {
+    icon: "document",
+    title: "Simple products",
+    body: "Loans are structured around real needs like school fees, business, and personal plans."
+  },
+  {
+    icon: "checklist",
+    title: "Clear expectations",
+    body: "Clients get a quick overview, with details available on each product page."
+  }
+] as const;
 
 const processSteps = [
-  "Tell us what you need the loan for and how much you want.",
-  "Share your logbook details and the basic documents required.",
-  "Receive a simple quote with your estimated cash and repayments.",
-  "Complete review, valuation, and paperwork for final approval."
-];
+  { icon: "wallet", label: "Tell us what you need the loan for and how much you want." },
+  { icon: "logbook", label: "Share your logbook details and the basic documents required." },
+  { icon: "document", label: "Receive a simple quote with your estimated cash and repayments." },
+  { icon: "checklist", label: "Complete review, valuation, and paperwork for final approval." }
+] as const;
+
+const policyItems = [
+  { icon: "document", label: "Processing fee", value: "processing" },
+  { icon: "shield", label: "Legal fee", value: "legal" },
+  { icon: "hands", label: "Insurance fee", value: "insurance" },
+  { icon: "calendar", label: "Monthly admin fee", value: "admin" }
+] as const;
+
+const trustItems = [
+  {
+    icon: "checklist",
+    label: "Before full approval",
+    body: "Indicative loan results are shown early so borrowers can plan with better clarity."
+  },
+  {
+    icon: "clock",
+    label: "Speed of response",
+    body: "Most listed loan products are targeted within 24 hours on a complete file."
+  },
+  {
+    icon: "shield",
+    label: "Security structure",
+    body: "Most listed facilities are secured by a motor vehicle logbook."
+  }
+] as const;
+
+const contactItems = [
+  {
+    icon: "wallet",
+    label: "Before you enquire",
+    body: "Have your preferred loan type, target amount, and repayment period in mind."
+  },
+  {
+    icon: "logbook",
+    label: "Typical next step",
+    body: "Share logbook details and supporting documents for review and valuation."
+  },
+  {
+    icon: "shield",
+    label: "What stays true",
+    body: "Estimates are indicative. Final terms depend on assessment, documentation, and approval."
+  }
+] as const;
 
 export default async function HomePage() {
   const settings = await getLoanSettings();
@@ -126,8 +195,11 @@ export default async function HomePage() {
           <div className="hero-metrics">
             {proofStats.map((item) => (
               <div key={item.value} className="stat-card">
-                <div className="stat-number">{item.value}</div>
-                <div className="muted">{item.label}</div>
+                <ProductIcon name={item.icon} />
+                <div className="stat-card-copy">
+                  <div className="stat-number">{item.value}</div>
+                  <div className="muted">{item.label}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -152,18 +224,15 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="about-points">
-              <div className="about-point">
-                <strong>Fast response</strong>
-                <span>Emergency requests can move within 12 hours on a complete file.</span>
-              </div>
-              <div className="about-point">
-                <strong>Simple products</strong>
-                <span>Loans are structured around real needs like school fees, business, and personal plans.</span>
-              </div>
-              <div className="about-point">
-                <strong>Clear expectations</strong>
-                <span>Clients get a quick overview, with details available on each product page.</span>
-              </div>
+              {aboutPoints.map((point) => (
+                <div key={point.title} className="about-point">
+                  <ProductIcon name={point.icon} />
+                  <div className="about-point-copy">
+                    <strong>{point.title}</strong>
+                    <span>{point.body}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -183,8 +252,11 @@ export default async function HomePage() {
           <div className="advantage-grid">
             {advantagePoints.map((point) => (
               <article key={point.title} className="panel advantage-card">
-                <span className="trust-label">Pronto advantage</span>
-                <h3>{point.title}</h3>
+                <ProductIcon name={point.icon} />
+                <div>
+                  <span className="trust-label">Pronto advantage</span>
+                  <h3>{point.title}</h3>
+                </div>
                 <p className="feature-copy">{point.body}</p>
               </article>
             ))}
@@ -235,7 +307,10 @@ export default async function HomePage() {
             <h2 className="section-title">A clear loan process from enquiry to disbursement.</h2>
             <ol className="process-list">
               {processSteps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step.label}>
+                  <ProductIcon name={step.icon} />
+                  <span>{step.label}</span>
+                </li>
               ))}
             </ol>
           </div>
@@ -248,22 +323,26 @@ export default async function HomePage() {
               and the expected monthly repayment before valuation and full credit review.
             </p>
             <div className="policy-grid">
-              <div className="policy-item">
-                <span>Processing fee</span>
-                <strong>{settings.processingFeeRate}% of gross loan</strong>
-              </div>
-              <div className="policy-item">
-                <span>Legal fee</span>
-                <strong>{settings.legalFeeRate}% of gross loan</strong>
-              </div>
-              <div className="policy-item">
-                <span>Insurance fee</span>
-                <strong>{settings.insuranceFeeRate}% of gross loan</strong>
-              </div>
-              <div className="policy-item">
-                <span>Monthly admin fee</span>
-                <strong>UGX {settings.monthlyAdministrationFee.toLocaleString("en-UG")} monthly</strong>
-              </div>
+              {policyItems.map((item) => {
+                const value =
+                  item.value === "processing"
+                    ? `${settings.processingFeeRate}% of gross loan`
+                    : item.value === "legal"
+                      ? `${settings.legalFeeRate}% of gross loan`
+                      : item.value === "insurance"
+                        ? `${settings.insuranceFeeRate}% of gross loan`
+                        : `UGX ${settings.monthlyAdministrationFee.toLocaleString("en-UG")} monthly`;
+
+                return (
+                  <div key={item.label} className="policy-item">
+                    <ProductIcon name={item.icon} />
+                    <div>
+                      <span>{item.label}</span>
+                      <strong>{value}</strong>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -271,18 +350,15 @@ export default async function HomePage() {
 
       <section className="section">
         <div className="shell trust-strip">
-          <div className="trust-card">
-            <span className="trust-label">Before full approval</span>
-            <strong>Indicative loan results are shown early so borrowers can plan with better clarity.</strong>
-          </div>
-          <div className="trust-card">
-            <span className="trust-label">Speed of response</span>
-            <strong>Most listed loan products are targeted within 24 hours on a complete file.</strong>
-          </div>
-          <div className="trust-card">
-            <span className="trust-label">Security structure</span>
-            <strong>Most listed facilities are secured by a motor vehicle logbook.</strong>
-          </div>
+          {trustItems.map((item) => (
+            <div key={item.label} className="trust-card">
+              <ProductIcon name={item.icon} />
+              <div>
+                <span className="trust-label">{item.label}</span>
+                <strong>{item.body}</strong>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -299,69 +375,10 @@ export default async function HomePage() {
           <div className="testimonial-grid">
             {testimonials.map((item) => (
               <article key={item.quote} className="panel testimonial-card">
+                <ProductIcon name={item.icon} />
                 <p className="testimonial-quote">“{item.quote}”</p>
                 <strong>{item.person}</strong>
                 <span className="muted">{item.context}</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="faq">
-        <div className="shell">
-          <div className="section-heading-row">
-            <div className="section-heading">
-              <p className="eyebrow">FAQ</p>
-              <h2 className="section-title">Questions borrowers commonly ask before applying.</h2>
-            </div>
-            <a className="button-ghost" href="/faq">
-              View all FAQs
-            </a>
-          </div>
-
-          <div className="faq-grid">
-            {faqItems.slice(0, 3).map((item) => (
-              <article key={item.question} className="panel faq-card">
-                <h3>{item.question}</h3>
-                <p className="feature-copy">{item.answer}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-tight" id="blog">
-        <div className="shell">
-          <div className="section-heading-row">
-            <div className="section-heading">
-              <p className="eyebrow">Blog</p>
-              <h2 className="section-title">Loan insights and borrowing guidance.</h2>
-            </div>
-            <a className="button-ghost" href="/blog">
-              View more posts
-            </a>
-          </div>
-
-          <div className="blog-grid">
-            {blogPosts.slice(0, 3).map((post) => (
-              <article key={post.slug} className="panel blog-card">
-                <a className="blog-card-media" href={`/blog/${post.slug}`}>
-                  <img src={post.heroImage} alt={post.title} loading="lazy" />
-                </a>
-                <div className="blog-card-body">
-                  <div className="blog-meta">
-                    <span>{post.category}</span>
-                    <span>{post.readTime}</span>
-                  </div>
-                  <h3>
-                    <a href={`/blog/${post.slug}`}>{post.title}</a>
-                  </h3>
-                  <p className="feature-copy">{post.excerpt}</p>
-                  <a className="blog-link" href={`/blog/${post.slug}`}>
-                    Read post
-                  </a>
-                </div>
               </article>
             ))}
           </div>
@@ -386,18 +403,15 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="contact-checklist">
-              <div className="contact-item">
-                <span className="trust-label">Before you enquire</span>
-                <strong>Have your preferred loan type, target amount, and repayment period in mind.</strong>
-              </div>
-              <div className="contact-item">
-                <span className="trust-label">Typical next step</span>
-                <strong>Share logbook details and supporting documents for review and valuation.</strong>
-              </div>
-              <div className="contact-item">
-                <span className="trust-label">What stays true</span>
-                <strong>Estimates are indicative. Final terms depend on assessment, documentation, and approval.</strong>
-              </div>
+              {contactItems.map((item) => (
+                <div key={item.label} className="contact-item">
+                  <ProductIcon name={item.icon} />
+                  <div>
+                    <span className="trust-label">{item.label}</span>
+                    <strong>{item.body}</strong>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

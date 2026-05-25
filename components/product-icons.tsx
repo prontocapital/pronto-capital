@@ -34,7 +34,8 @@ export type ProductIconKey =
   | "car"
   | "shop"
   | "growth"
-  | "hands";
+  | "hands"
+  | "checklist";
 
 export function ProductIcon({ name, title, ...props }: { name: ProductIconKey } & IconProps) {
   switch (name) {
@@ -311,6 +312,36 @@ export function ProductIcon({ name, title, ...props }: { name: ProductIconKey } 
           />
         </Svg>
       );
+    case "checklist":
+      return (
+        <Svg title={title ?? "Checklist"} {...props}>
+          <path
+            d="M9 4h6l1 2h3v15H5V6h3l1-2z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9 4h6v4H9V4z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M8.2 12.1l1.2 1.2 2-2.2M8.2 16.5l1.2 1.2 2-2.2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M13.5 12.2H17M13.5 16.6H17"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </Svg>
+      );
     default:
       return (
         <Svg title={title ?? "Icon"} {...props}>
@@ -319,4 +350,3 @@ export function ProductIcon({ name, title, ...props }: { name: ProductIconKey } 
       );
   }
 }
-
