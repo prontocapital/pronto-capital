@@ -49,9 +49,9 @@ export default async function ProductDetailPage({ params }: Props) {
         </div>
 
         <div className="product-detail-grid">
-          <article className={`product-flyer-card product-card-${product.id}`}>
+          <article className={`product-detail-media-card product-card-${product.id}`}>
             <div
-              className={`product-flyer-media${product.flyerMode === "composed" ? " product-flyer-media-composed" : ""}`}
+              className="product-flyer-media"
               aria-label={`${product.name} product flyer`}
             >
               <img
@@ -62,40 +62,6 @@ export default async function ProductDetailPage({ params }: Props) {
                   product.flyerImagePosition ? { objectPosition: product.flyerImagePosition } : undefined
                 }
               />
-
-              {product.flyerMode === "composed" ? (
-                <div className="product-poster-overlay">
-                  <div className="product-poster-copy">
-                    <div className="product-poster-brand">
-                      <span className="product-poster-brand-primary">PRONTO</span>
-                      <span className="product-poster-brand-accent">CAPITAL</span>
-                    </div>
-                    <div className="product-poster-title">
-                      {(product.flyerTitleLines ?? [product.name]).map((line, index) => (
-                        <span
-                          key={line}
-                          className={
-                            index === 0 ? "product-poster-title-primary" : "product-poster-title-accent"
-                          }
-                        >
-                          {line}
-                        </span>
-                      ))}
-                    </div>
-                    {product.flyerBadge ? <span className="product-poster-badge">{product.flyerBadge}</span> : null}
-                    {product.flyerTagline ? <p className="product-poster-tagline">{product.flyerTagline}</p> : null}
-                  </div>
-
-                  <div className="product-poster-panel">
-                    {product.benefits.slice(0, 3).map((item) => (
-                      <div key={item.label} className="product-poster-panel-item">
-                        <ProductIcon name={item.icon} />
-                        <span>{item.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
             </div>
           </article>
 

@@ -93,10 +93,26 @@ const processSteps = [
 ] as const;
 
 const policyItems = [
-  { icon: "document", label: "Processing fee", value: "processing" },
-  { icon: "shield", label: "Legal fee", value: "legal" },
-  { icon: "hands", label: "Insurance fee", value: "insurance" },
-  { icon: "calendar", label: "Monthly admin fee", value: "admin" }
+  {
+    icon: "document",
+    label: "Processing fee",
+    value: "Covers review & assessment."
+  },
+  {
+    icon: "shield",
+    label: "Legal fee",
+    value: "Supports contract preparation."
+  },
+  {
+    icon: "hands",
+    label: "Insurance fee",
+    value: "Cover for lending arrangement."
+  },
+  {
+    icon: "calendar",
+    label: "Monthly admin fee",
+    value: "Covers monthly account handling."
+  }
 ] as const;
 
 const trustItems = [
@@ -323,26 +339,15 @@ export default async function HomePage() {
               and the expected monthly repayment before valuation and full credit review.
             </p>
             <div className="policy-grid">
-              {policyItems.map((item) => {
-                const value =
-                  item.value === "processing"
-                    ? `${settings.processingFeeRate}% of gross loan`
-                    : item.value === "legal"
-                      ? `${settings.legalFeeRate}% of gross loan`
-                      : item.value === "insurance"
-                        ? `${settings.insuranceFeeRate}% of gross loan`
-                        : `UGX ${settings.monthlyAdministrationFee.toLocaleString("en-UG")} monthly`;
-
-                return (
-                  <div key={item.label} className="policy-item">
-                    <ProductIcon name={item.icon} />
-                    <div>
-                      <span>{item.label}</span>
-                      <strong>{value}</strong>
-                    </div>
+              {policyItems.map((item) => (
+                <div key={item.label} className="policy-item">
+                  <ProductIcon name={item.icon} />
+                  <div>
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
