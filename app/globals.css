@@ -534,14 +534,21 @@ textarea:focus-visible {
   position: absolute;
   z-index: 2;
   left: 1.5rem;
-  right: 6.5rem;
+  right: calc(min(16rem, 32%) + 2.1rem);
   bottom: 1.5rem;
   display: grid;
   gap: 0.45rem;
+  min-width: 0;
   padding: 1.2rem 1.25rem;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(3, 55, 141, 0.08);
+}
+
+.hero-image-note strong,
+.hero-image-note span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hero-floating-card {
@@ -951,6 +958,15 @@ input[type="range"] {
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.product-carousel {
+  display: grid;
+  gap: 1rem;
+}
+
+.product-carousel-dots {
+  display: none;
 }
 
 .product-flyer-card {
@@ -2330,6 +2346,38 @@ code {
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 0;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .product-carousel-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.2rem;
+  }
+
+  .product-carousel-dots button {
+    width: 0.58rem;
+    height: 0.58rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(3, 55, 141, 0.22);
+    cursor: pointer;
+    transition:
+      width 180ms ease,
+      background 180ms ease,
+      transform 180ms ease;
+  }
+
+  .product-carousel-dots button.is-active {
+    width: 1.55rem;
+    background: var(--primary);
+  }
+
+  .product-carousel-dots button:focus-visible {
+    outline: 3px solid rgba(41, 162, 71, 0.28);
+    outline-offset: 3px;
   }
 
   .product-flyer-head {

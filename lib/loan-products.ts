@@ -32,16 +32,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "express",
     name: "Emergency Express",
-    summary: "Quick support when you need cash urgently.",
+    summary: "Fast support when an urgent need cannot wait.",
     turnaround: "Same day / within 12 hours",
     helper: "For urgent personal or business needs.",
     maxAmount: 20_000_000,
     flyerMode: "composed",
-    flyerImage: "/emergency_loan.jpg",
-    flyerAlt: "Emergency Express loan product image",
+    flyerImage: "/emergency-express-uganda.png",
+    flyerAlt: "Ugandan borrower speaking with a lending advisor for urgent support",
     flyerBadge: "Quick Loan",
     flyerTitleLines: ["EMERGENCY", "EXPRESS"],
-    flyerTagline: "Quick cash when you need it most.",
+    flyerTagline: "Breathe easier when the need is urgent.",
     flyerImagePosition: "center right",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -49,8 +49,8 @@ export const loanProducts: LoanProduct[] = [
       { icon: "shield", label: "Affordability & valuation checks" }
     ],
     benefits: [
-      { icon: "clock", label: "Fast approvals on a complete file" },
-      { icon: "wallet", label: "Quick support for urgent needs" },
+      { icon: "clock", label: "Fast response when timing matters" },
+      { icon: "wallet", label: "Support for urgent pressure" },
       { icon: "calendar", label: "Short, flexible repayment options" }
     ],
     audience: [
@@ -62,16 +62,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "school",
     name: "Kalekke Kasome",
-    summary: "A simple way to manage school fees and related education costs.",
+    summary: "Help keep school plans moving when fees are due.",
     turnaround: "Within 24 hours",
     helper: "For term fees and related education costs.",
     maxAmount: 15_000_000,
     flyerMode: "composed",
-    flyerImage: "/school_fees_loan.jpg",
-    flyerAlt: "Kalekke Kasome school fees loan product image",
+    flyerImage: "/school-fees-uganda.png",
+    flyerAlt: "Ugandan parent and child speaking with a lending advisor at school",
     flyerBadge: "School Fees Loan",
     flyerTitleLines: ["KALEKKE", "KASOME"],
-    flyerTagline: "Keep school fees on track, term after term.",
+    flyerTagline: "Keep the term moving with less worry.",
     flyerImagePosition: "72% center",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -79,9 +79,9 @@ export const loanProducts: LoanProduct[] = [
       { icon: "shield", label: "Affordability & valuation checks" }
     ],
     benefits: [
-      { icon: "clock", label: "Fast review and clear guidance" },
+      { icon: "clock", label: "Fast review when fees are close" },
       { icon: "calendar", label: "Repay in manageable instalments" },
-      { icon: "hands", label: "Support through the school term" }
+      { icon: "hands", label: "Support for the school term" }
     ],
     audience: [
       { icon: "hands", label: "Parents & guardians" },
@@ -92,16 +92,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "tambula",
     name: "Tambula Nga Boss",
-    summary: "Finance a vehicle for personal use or for work.",
+    summary: "Move with confidence in a vehicle that supports your life or work.",
     turnaround: "Within 24 hours",
     helper: "For personal or productive vehicle finance.",
     maxAmount: 60_000_000,
     flyerMode: "composed",
-    flyerImage: "/vehicle_acquisition.jpg",
-    flyerAlt: "Tambula Nga Boss vehicle acquisition image",
+    flyerImage: "/vehicle-finance-uganda-suv.png",
+    flyerAlt: "Ugandan client and lending advisor beside a premium SUV for vehicle finance",
     flyerBadge: "Vehicle Acquisition",
     flyerTitleLines: ["TAMBULA", "NGA BOSS"],
-    flyerTagline: "Drive your ambition forward with practical vehicle finance.",
+    flyerTagline: "Drive the plan forward with confidence.",
     flyerImagePosition: "center center",
     requirements: [
       { icon: "document", label: "Proforma / vehicle details" },
@@ -109,8 +109,8 @@ export const loanProducts: LoanProduct[] = [
       { icon: "calendar", label: "Clear repayment plan" }
     ],
     benefits: [
-      { icon: "car", label: "Own the right vehicle for your needs" },
-      { icon: "growth", label: "Grow income with a productive asset" },
+      { icon: "car", label: "Get closer to the vehicle you need" },
+      { icon: "growth", label: "Turn transport into opportunity" },
       { icon: "hands", label: "Structured repayments that fit cash flow" }
     ],
     audience: [
@@ -122,16 +122,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "gumite",
     name: "Gumite Business Loan",
-    summary: "Support your business with money for stock, improvements, or growth.",
+    summary: "Give your business the stock, cash flow, or push it needs to grow.",
     turnaround: "Within 24 hours",
     helper: "For stock, working capital, and expansion.",
     maxAmount: 30_000_000,
     flyerMode: "composed",
-    flyerImage: "/business_loan.jpg",
-    flyerAlt: "Gumite Business Loan product image",
+    flyerImage: "/business-loan-uganda-shop.png",
+    flyerAlt: "Ugandan shop owner reviewing business loan paperwork in a stocked shop",
     flyerBadge: "Business Loan",
     flyerTitleLines: ["GUMITE", "BUSINESS"],
-    flyerTagline: "Grow stock, grow sales, and strengthen your business.",
+    flyerTagline: "Restock, reopen possibilities, and keep selling.",
     flyerImagePosition: "center right",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -139,9 +139,9 @@ export const loanProducts: LoanProduct[] = [
       { icon: "shield", label: "Affordability & valuation checks" }
     ],
     benefits: [
-      { icon: "wallet", label: "Buy stock and supplies" },
+      { icon: "wallet", label: "Restock with more confidence" },
       { icon: "calendar", label: "Short-cycle repayment options" },
-      { icon: "growth", label: "Keep your business moving" }
+      { icon: "growth", label: "Keep customers and sales moving" }
     ],
     audience: [
       { icon: "shop", label: "Traders" },
@@ -152,16 +152,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "working-capital",
     name: "Working Capital",
-    summary: "Short-term business cash-flow support for traders and SMEs.",
+    summary: "Short-term support to keep stock, suppliers, and daily business moving.",
     turnaround: "Within 24 hours",
     helper: "For shorter-cycle stock, supply, and cash-flow support.",
     maxAmount: 20_000_000,
     flyerMode: "composed",
-    flyerImage: "/working_capital.jpg",
-    flyerAlt: "Working Capital loan product image",
+    flyerImage: "/working-capital-uganda-stock.png",
+    flyerAlt: "Ugandan trader reviewing stock and working capital support in a shop",
     flyerBadge: "Cash Flow Loan",
     flyerTitleLines: ["WORKING", "CAPITAL"],
-    flyerTagline: "Keep your business moving with short-cycle support.",
+    flyerTagline: "Bridge the gap before momentum slows.",
     flyerImagePosition: "center right",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -169,9 +169,9 @@ export const loanProducts: LoanProduct[] = [
       { icon: "shield", label: "Affordability & valuation checks" }
     ],
     benefits: [
-      { icon: "clock", label: "Fast processing for urgent stock needs" },
+      { icon: "clock", label: "Fast processing for stock pressure" },
       { icon: "calendar", label: "Short-cycle repayment options" },
-      { icon: "growth", label: "Keep your business moving" }
+      { icon: "growth", label: "Protect business momentum" }
     ],
     audience: [
       { icon: "shop", label: "Buy stock" },
@@ -182,16 +182,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "invoice",
     name: "Invoice Financing / LPO",
-    summary: "Short-cycle finance for supplier payments, order fulfilment, and cash-flow timing gaps.",
+    summary: "Bridge payment gaps so active orders do not stall.",
     turnaround: "Within 24 hours",
     helper: "For businesses with invoices, LPOs, and visible turnover cycles.",
     maxAmount: 25_000_000,
     flyerMode: "composed",
-    flyerImage: "/invoice_financing.jpg",
-    flyerAlt: "Invoice financing flyer image with business paperwork and office setting",
+    flyerImage: "/invoice-financing-uganda.png",
+    flyerAlt: "Ugandan business owner reviewing invoice financing paperwork in an office",
     flyerBadge: "Invoice / LPO Loan",
     flyerTitleLines: ["INVOICE", "FINANCING"],
-    flyerTagline: "Fund supplier payments and keep orders moving.",
+    flyerTagline: "Keep the order alive while payment catches up.",
     flyerImagePosition: "center center",
     requirements: [
       { icon: "document", label: "Invoice or LPO support documents" },
@@ -199,8 +199,8 @@ export const loanProducts: LoanProduct[] = [
       { icon: "shield", label: "Business cash-flow review" }
     ],
     benefits: [
-      { icon: "wallet", label: "Bridge supplier payment gaps" },
-      { icon: "clock", label: "Move faster on active orders" },
+      { icon: "wallet", label: "Bridge supplier payment pressure" },
+      { icon: "clock", label: "Move active orders faster" },
       { icon: "growth", label: "Protect business momentum" }
     ],
     audience: [
@@ -212,16 +212,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "side-hustle",
     name: "Finance Your Dream",
-    summary: "Small-ticket finance for side income, microbusiness growth, and informal trade.",
+    summary: "Small-ticket finance for the idea, hustle, or side income you want to grow.",
     turnaround: "Within 24 hours",
     helper: "For side-income earners, freelancers, and small informal businesses.",
     maxAmount: 10_000_000,
     flyerMode: "composed",
-    flyerImage: "/dream_business.jpg",
-    flyerAlt: "Finance Your Dream flyer image for business growth and aspiration",
+    flyerImage: "/side-hustle-uganda-market.png",
+    flyerAlt: "Ugandan market entrepreneur discussing side hustle finance with an advisor",
     flyerBadge: "Side Hustle Loan",
     flyerTitleLines: ["FINANCE", "YOUR DREAM"],
-    flyerTagline: "Small-ticket funding for hustle growth and side income.",
+    flyerTagline: "Give your dream a practical first push.",
     flyerImagePosition: "center center",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -229,7 +229,7 @@ export const loanProducts: LoanProduct[] = [
       { icon: "shield", label: "Affordability assessment" }
     ],
     benefits: [
-      { icon: "wallet", label: "Start or expand side income" },
+      { icon: "wallet", label: "Start or grow side income" },
       { icon: "clock", label: "Quick response for smaller needs" },
       { icon: "hands", label: "Flexible support for hustle growth" }
     ],
@@ -242,16 +242,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "home",
     name: "Home Improvement Loan",
-    summary: "Finance for repairs, renovations, fittings, and finishing works at home.",
+    summary: "Support repairs, finishing, and upgrades that make home feel complete.",
     turnaround: "Within 24 hours",
     helper: "For practical home upgrades and property improvement needs.",
     maxAmount: 30_000_000,
     flyerMode: "composed",
-    flyerImage: "/home_improvement.jpg",
-    flyerAlt: "Home improvement flyer image with residential property details",
+    flyerImage: "/home-improvement-uganda.png",
+    flyerAlt: "Ugandan homeowners reviewing home improvement plans at a residential compound",
     flyerBadge: "Home Improvement",
     flyerTitleLines: ["HOME", "IMPROVEMENT"],
-    flyerTagline: "Upgrade, repair, and improve your home with confidence.",
+    flyerTagline: "Make the place you live feel more complete.",
     flyerImagePosition: "center center",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -261,7 +261,7 @@ export const loanProducts: LoanProduct[] = [
     benefits: [
       { icon: "hands", label: "Fund repairs and finishing works" },
       { icon: "calendar", label: "Manageable repayment structure" },
-      { icon: "growth", label: "Improve home value and comfort" }
+      { icon: "growth", label: "Improve comfort and value at home" }
     ],
     audience: [
       { icon: "hands", label: "Homeowners" },
@@ -272,16 +272,16 @@ export const loanProducts: LoanProduct[] = [
   {
     id: "personal",
     name: "Personal Loan",
-    summary: "A flexible personal-needs loan for family plans, travel, medical, and household expenses.",
+    summary: "Flexible support for family plans, medical needs, travel, and household expenses.",
     turnaround: "Within 24 hours",
     helper: "For planned personal needs backed by a clear repayment source.",
     maxAmount: 20_000_000,
     flyerMode: "composed",
-    flyerImage: "/personal_loan.jpg",
-    flyerAlt: "Personal loan flyer image showing a client handling cash",
+    flyerImage: "/personal-loan-uganda-family.png",
+    flyerAlt: "Ugandan family reviewing personal loan options with a lending advisor at home",
     flyerBadge: "Personal Loan",
     flyerTitleLines: ["PERSONAL", "LOAN"],
-    flyerTagline: "Flexible support for family, travel, medical, and household needs.",
+    flyerTagline: "Handle personal plans with less pressure.",
     flyerImagePosition: "center center",
     requirements: [
       { icon: "logbook", label: "Motor vehicle logbook" },
@@ -289,7 +289,7 @@ export const loanProducts: LoanProduct[] = [
       { icon: "calendar", label: "Predictable repayment source" }
     ],
     benefits: [
-      { icon: "wallet", label: "Cover planned personal expenses" },
+      { icon: "wallet", label: "Cover important personal expenses" },
       { icon: "clock", label: "Fast response on complete files" },
       { icon: "calendar", label: "Short-term repayment options" }
     ],
