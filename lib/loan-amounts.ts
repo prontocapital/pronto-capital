@@ -1,0 +1,1 @@
+export const MINIMUM_LOAN_AMOUNT = 5_000_000;

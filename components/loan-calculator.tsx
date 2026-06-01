@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import type { LoanSettings } from "@/lib/loan-settings";
 import { loanProducts } from "@/lib/loan-products";
 
@@ -45,6 +46,7 @@ export function LoanCalculator({ settings }: Props) {
 
   const selectedPurpose =
     loanProducts.find((product) => product.id === selectedPurposeId) ?? loanProducts[0];
+  const amountMin = Math.max(settings.minimumAmount, MINIMUM_LOAN_AMOUNT);
 
   function updateAmountFromInput(value: string) {
     const digitsOnly = value.replace(/[^\d]/g, "");
@@ -54,18 +56,18 @@ export function LoanCalculator({ settings }: Props) {
       return;
     }
 
-    setAmount(Math.min(Math.max(parsed, settings.minimumAmount), amountMax));
+    setAmount(Math.min(Math.max(parsed, amountMin), amountMax));
   }
 
   useEffect(() => {
     setTermMonths(settings.defaultTermMonths);
     setAmount((current) =>
       Math.min(
-        Math.max(current, settings.minimumAmount),
+        Math.max(current, amountMin),
         Math.min(settings.maximumAmount, selectedPurpose.maxAmount)
       )
     );
-  }, [selectedPurpose, settings]);
+  }, [amountMin, selectedPurpose, settings]);
 
   const estimate = useMemo(
     () => calculateSimpleEstimate(amount, termMonths, settings),
@@ -110,7 +112,7 @@ export function LoanCalculator({ settings }: Props) {
           <input
             id="loan-amount"
             type="range"
-            min={settings.minimumAmount}
+            min={amountMin}
             max={amountMax}
             step={500000}
             value={amount}

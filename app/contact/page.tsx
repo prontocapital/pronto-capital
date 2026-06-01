@@ -12,8 +12,8 @@ const contactSteps = [
 const contactNotes = [
   {
     title: "Email",
-    body: "prontocapi@email.com",
-    href: "mailto:prontocapi@email.com?subject=Pronto%20Capital%20loan%20enquiry"
+    body: "info@prontocapital.ug",
+    href: "mailto:info@prontocapital.ug?subject=Pronto%20Capital%20loan%20enquiry"
   },
   {
     title: "Best first step",

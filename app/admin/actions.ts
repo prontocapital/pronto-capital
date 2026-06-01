@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { getLoanSettings, saveLoanSettings } from "@/lib/loan-settings";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/nextauth";
@@ -34,7 +35,7 @@ export async function updateLoanSettings(formData: FormData) {
 
   const hasInvalidValue =
     Object.values(nextSettings).some((value) => typeof value === "number" && Number.isNaN(value)) ||
-    nextSettings.minimumAmount <= 0 ||
+    nextSettings.minimumAmount < MINIMUM_LOAN_AMOUNT ||
     nextSettings.maximumAmount < nextSettings.minimumAmount ||
     nextSettings.defaultTermMonths < 1;
 

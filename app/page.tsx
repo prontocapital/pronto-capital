@@ -93,29 +93,6 @@ const processSteps = [
   { icon: "checklist", label: "Complete valuation, review, and paperwork when you are ready to proceed." }
 ] as const;
 
-const policyItems = [
-  {
-    icon: "document",
-    label: "Processing fee",
-    value: "Supports the review that helps turn your request into a clear offer."
-  },
-  {
-    icon: "shield",
-    label: "Legal fee",
-    value: "Covers the paperwork that protects both the borrower and the lender."
-  },
-  {
-    icon: "hands",
-    label: "Insurance fee",
-    value: "Helps support cover connected to the financed asset or loan arrangement."
-  },
-  {
-    icon: "calendar",
-    label: "Monthly admin fee",
-    value: "Supports account handling throughout the repayment period."
-  }
-] as const;
-
 const trustItems = [
   {
     icon: "checklist",
@@ -342,17 +319,6 @@ export default async function HomePage() {
               Your estimate gives you an early view of the amount requested, likely upfront charges,
               and expected monthly repayment before valuation and full credit review.
             </p>
-            <div className="policy-grid">
-              {policyItems.map((item) => (
-                <div key={item.label} className="policy-item">
-                  <ProductIcon name={item.icon} />
-                  <div>
-                    <span>{item.label}</span>
-                    <strong>{item.value}</strong>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>

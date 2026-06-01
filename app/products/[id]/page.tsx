@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { loanProducts } from "@/lib/loan-products";
+import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { ProductIcon } from "@/components/product-icons";
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 
@@ -41,7 +42,7 @@ export default async function ProductDetailPage({ params }: Props) {
               formDefaults={{
                 loanType: product.name,
                 targetAmount: String(product.maxAmount),
-                amountMin: 1_000_000,
+                amountMin: MINIMUM_LOAN_AMOUNT,
                 amountMax: product.maxAmount
               }}
             />

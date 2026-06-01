@@ -10,7 +10,14 @@ function getDatabaseUrl() {
   if (!url) {
     throw new Error("Missing DATABASE_URL. Set it to a Postgres connection string.");
   }
-  return url;
+
+  const parsedUrl = new URL(url);
+  const sslMode = parsedUrl.searchParams.get("sslmode");
+  if (sslMode === "prefer" || sslMode === "require" || sslMode === "verify-ca") {
+    parsedUrl.searchParams.set("sslmode", "verify-full");
+  }
+
+  return parsedUrl.toString();
 }
 
 export function getPool() {

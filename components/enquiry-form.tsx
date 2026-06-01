@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { loanProducts } from "@/lib/loan-products";
 
 type EnquiryFormProps = {
@@ -33,7 +34,7 @@ export function EnquiryForm({
 }: EnquiryFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const initialAmount = Number((defaults?.targetAmount ?? "").replace(/[^\d]/g, "")) || 5_000_000;
-  const amountMin = defaults?.amountMin ?? 1_000_000;
+  const amountMin = defaults?.amountMin ?? MINIMUM_LOAN_AMOUNT;
   const amountMax = defaults?.amountMax ?? 60_000_000;
   const [selectedAmount, setSelectedAmount] = useState(
     Math.min(Math.max(initialAmount, amountMin), amountMax)

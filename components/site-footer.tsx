@@ -34,7 +34,7 @@ export function SiteFooter() {
         <div>
           <h3 className="footer-title">Contact</h3>
           <div className="footer-links">
-            <a href="mailto:prontocapi@email.com">prontocapi@email.com</a>
+            <a href="mailto:info@prontocapital.ug">info@prontocapital.ug</a>
             <span>Pronto Capital</span>
             <span>Indicative results remain subject to review and approval.</span>
           </div>

@@ -1,4 +1,5 @@
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
+import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import type { LoanProduct } from "@/lib/loan-products";
 import { ProductIcon } from "@/components/product-icons";
 import Link from "next/link";
@@ -107,7 +108,7 @@ export function LoanProductCard({ product }: Props) {
             formDefaults={{
               loanType: product.name,
               targetAmount: String(product.maxAmount),
-              amountMin: 1_000_000,
+              amountMin: MINIMUM_LOAN_AMOUNT,
               amountMax: product.maxAmount
             }}
           />

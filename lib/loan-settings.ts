@@ -19,11 +19,26 @@ export type LoanSettings = {
   updatedAt: string;
 };
 
+async function readFallbackLoanSettings(): Promise<LoanSettings> {
+  const settingsPath = path.join(process.cwd(), "data", "loan-settings.json");
+  const raw = await fs.readFile(settingsPath, "utf8");
+  return JSON.parse(raw) as LoanSettings;
+}
+
+function isTransientDatabaseError(error: unknown) {
+  const code = (error as { code?: string } | null)?.code;
+  return (
+    code === "ENOTFOUND" ||
+    code === "ECONNRESET" ||
+    code === "ETIMEDOUT" ||
+    code === "EAI_AGAIN" ||
+    code === "ECONNREFUSED"
+  );
+}
+
 export async function getLoanSettings(): Promise<LoanSettings> {
   if (!process.env.DATABASE_URL) {
-    const settingsPath = path.join(process.cwd(), "data", "loan-settings.json");
-    const raw = await fs.readFile(settingsPath, "utf8");
-    return JSON.parse(raw) as LoanSettings;
+    return readFallbackLoanSettings();
   }
 
   let result;
@@ -63,6 +78,10 @@ export async function getLoanSettings(): Promise<LoanSettings> {
     const code = (error as { code?: string } | null)?.code;
     if (code === "42P01") {
       throw new Error("Database not migrated. Run `npm run db:migrate`.");
+    }
+    if (isTransientDatabaseError(error)) {
+      console.warn("Loan settings database unavailable. Falling back to local defaults.", error);
+      return readFallbackLoanSettings();
     }
     throw error;
   }
