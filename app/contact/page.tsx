@@ -66,7 +66,7 @@ export default function ContactPage() {
 
           <div className="contact-checklist">
             {contactNotes.map((item) => (
-              <div key={item.title} className="panel contact-item">
+              <div key={item.title} className="panel contact-item contact-text-item">
                 <span className="trust-label">{item.title}</span>
                 {item.href ? <a href={item.href}>{item.body}</a> : <strong>{item.body}</strong>}
               </div>
@@ -99,15 +99,15 @@ export default function ContactPage() {
                 </p>
               </div>
               <div className="contact-checklist">
-                <div className="contact-item">
+                <div className="contact-item contact-text-item">
                   <span className="trust-label">Common security</span>
                   <strong>Most published products are supported by a motor vehicle logbook.</strong>
                 </div>
-                <div className="contact-item">
+                <div className="contact-item contact-text-item">
                   <span className="trust-label">Urgent timeline</span>
                   <strong>Emergency requests can move within 12 hours on a complete file.</strong>
                 </div>
-                <div className="contact-item">
+                <div className="contact-item contact-text-item">
                   <span className="trust-label">Ongoing clarity</span>
                   <strong>Indicative figures, charges, and repayment direction are shown early to support planning.</strong>
                 </div>

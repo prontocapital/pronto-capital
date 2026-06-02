@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import { isTransientDatabaseError, query } from "@/lib/db";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
@@ -23,17 +23,6 @@ async function readFallbackLoanSettings(): Promise<LoanSettings> {
   const settingsPath = path.join(process.cwd(), "data", "loan-settings.json");
   const raw = await fs.readFile(settingsPath, "utf8");
   return JSON.parse(raw) as LoanSettings;
-}
-
-function isTransientDatabaseError(error: unknown) {
-  const code = (error as { code?: string } | null)?.code;
-  return (
-    code === "ENOTFOUND" ||
-    code === "ECONNRESET" ||
-    code === "ETIMEDOUT" ||
-    code === "EAI_AGAIN" ||
-    code === "ECONNREFUSED"
-  );
 }
 
 export async function getLoanSettings(): Promise<LoanSettings> {

@@ -36,3 +36,14 @@ export async function query<T extends QueryResultRow>(text: string, values: unkn
   const pool = getPool();
   return pool.query<T>(text, values);
 }
+
+export function isTransientDatabaseError(error: unknown) {
+  const code = (error as { code?: string } | null)?.code;
+  return (
+    code === "ENOTFOUND" ||
+    code === "ECONNRESET" ||
+    code === "ETIMEDOUT" ||
+    code === "EAI_AGAIN" ||
+    code === "ECONNREFUSED"
+  );
+}

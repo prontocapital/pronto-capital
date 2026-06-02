@@ -1460,6 +1460,25 @@ input[type="range"] {
   color: var(--muted);
 }
 
+.about-policy-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.about-policy-grid .policy-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.about-policy-grid .policy-item span,
+.about-policy-grid .policy-item strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .trust-strip {
   display: grid;
   gap: 1.25rem;
@@ -1771,6 +1790,20 @@ input[type="range"] {
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(3, 55, 141, 0.08);
+}
+
+.contact-text-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.contact-text-item .trust-label,
+.contact-text-item strong,
+.contact-text-item a {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .contact-panel::after {
@@ -2762,6 +2795,63 @@ code {
   .page-hero-media {
     min-height: 22rem;
     padding: 2rem 0;
+  }
+
+  .page-hero-content .section-title {
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .page-hero-content .lede {
+    font-size: 1rem;
+  }
+
+  .split-panel > .panel {
+    padding: 1.45rem;
+    border-radius: 24px;
+  }
+
+  .panel-brand .section-title,
+  .split-panel .panel-outline h3,
+  .about-expect-panel h3 {
+    font-size: clamp(1.75rem, 9vw, 2.35rem);
+    line-height: 1.08;
+  }
+
+  .process-list {
+    gap: 0.85rem;
+  }
+
+  .process-list li {
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .about-policy-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .about-policy-grid .policy-item {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .about-policy-grid .policy-item span {
+    margin-bottom: 0;
+  }
+
+  .contact-checklist {
+    gap: 0.85rem;
+  }
+
+  .contact-item {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .contact-text-item {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .enquiry-form-footer {

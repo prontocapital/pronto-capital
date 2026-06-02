@@ -6,7 +6,9 @@ import { useState, useTransition } from "react";
 export function AdminLoginForm({ nextPath }: { nextPath: string }) {
   const [password, setPassword] = useState("");
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<"invalid" | "db_not_migrated" | "no_admin_user" | null>(null);
+  const [error, setError] = useState<
+    "invalid" | "db_not_migrated" | "db_unavailable" | "no_admin_user" | null
+  >(null);
 
   return (
     <form
@@ -29,6 +31,10 @@ export function AdminLoginForm({ nextPath }: { nextPath: string }) {
           if (result.error) {
             if (String(result.error).includes("db_not_migrated")) {
               setError("db_not_migrated");
+              return;
+            }
+            if (String(result.error).includes("db_unavailable")) {
+              setError("db_unavailable");
               return;
             }
             if (String(result.error).includes("no_admin_user")) {
@@ -58,6 +64,11 @@ export function AdminLoginForm({ nextPath }: { nextPath: string }) {
       {error === "invalid" ? <div className="flash flash-error">Password incorrect.</div> : null}
       {error === "db_not_migrated" ? (
         <div className="flash flash-error">Database not migrated. Run `npm run db:migrate`.</div>
+      ) : null}
+      {error === "db_unavailable" ? (
+        <div className="flash flash-error">
+          The admin database is temporarily unreachable. Check the database connection and try again.
+        </div>
       ) : null}
       {error === "no_admin_user" ? (
         <div className="flash flash-error">

@@ -77,7 +77,7 @@ export default function AboutPage() {
             </ol>
           </div>
 
-          <div className="panel panel-outline">
+          <div className="panel panel-outline about-expect-panel">
             <p className="eyebrow">What clients can expect</p>
             <h3>A lending process designed to build confidence before commitment.</h3>
             <p className="feature-copy">
@@ -85,7 +85,7 @@ export default function AboutPage() {
               Pronto Capital keeps the first step simple while maintaining the review and approval
               standards that matter in responsible credit.
             </p>
-            <div className="policy-grid">
+            <div className="policy-grid about-policy-grid">
               <div className="policy-item">
                 <span>Indicative results</span>
                 <strong>Used to guide planning, not replace final approval</strong>
