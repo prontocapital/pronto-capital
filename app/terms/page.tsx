@@ -1,5 +1,8 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getSiteCopy } from "@/lib/site-copy";
+
+export const dynamic = "force-dynamic";
 
 const effectiveDate = "18 May 2026";
 
@@ -123,7 +126,9 @@ const termsSections = [
   }
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const copy = await getSiteCopy();
+
   return (
     <main>
       <SiteHeader />
@@ -132,12 +137,8 @@ export default function TermsPage() {
         <div className="page-hero-panel page-hero-media legal-hero-media">
           <div className="shell page-hero-content">
             <p className="eyebrow eyebrow-light">Website terms and conditions</p>
-            <h1 className="section-title">The website terms that guide enquiries, information, and use of this site.</h1>
-            <p className="lede">
-              These terms explain how Pronto Capital presents information online, how indicative
-              results should be understood, and the responsibilities that apply when using the
-              website or submitting an enquiry.
-            </p>
+            <h1 className="section-title">{copy.termsHeadline}</h1>
+            <p className="lede">{copy.termsIntro}</p>
           </div>
         </div>
       </section>

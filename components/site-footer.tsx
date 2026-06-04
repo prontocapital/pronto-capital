@@ -24,7 +24,7 @@ export function SiteFooter() {
           <div className="footer-links">
             <a href="/about">About</a>
             <a href="/#products">Products</a>
-            <a href="/#calculator">Calculator</a>
+            <a href="/#calculator">Loan Calculator</a>
             <a href="/contact">Contact</a>
             <a href="/terms">Terms</a>
             <a href="/privacy">Privacy</a>
@@ -37,6 +37,15 @@ export function SiteFooter() {
             <a href="mailto:info@prontocapital.ug">info@prontocapital.ug</a>
             <span>Pronto Capital</span>
             <span>Indicative results remain subject to review and approval.</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="footer-title">Working Hours</h3>
+          <div className="footer-links footer-schedule">
+            <span>Monday to Friday: 8:30am to 5:00pm</span>
+            <span>Saturday: Closed</span>
+            <span>Sunday: 9:00am to 12:00pm</span>
           </div>
         </div>
       </div>

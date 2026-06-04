@@ -7,8 +7,8 @@ export type LoanSettings = {
   processingFeeRate: number;
   legalFeeRate: number;
   insuranceFeeRate: number;
-  monthlyAdministrationFee: number;
-  trackingFeeMonthly: number;
+  administrationFeeRate: number;
+  monitoringFeeRate: number;
   parkingFeePerDay: number;
   securityRegistrationFee: number;
   stampDutyFee: number;
@@ -37,8 +37,8 @@ export async function getLoanSettings(): Promise<LoanSettings> {
       processing_fee_rate: number;
       legal_fee_rate: number;
       insurance_fee_rate: number;
-      monthly_administration_fee: number;
-      tracking_fee_monthly: number;
+      administration_fee_rate: number;
+      monitoring_fee_rate: number;
       parking_fee_per_day: number;
       security_registration_fee: number;
       stamp_duty_fee: number;
@@ -52,8 +52,8 @@ export async function getLoanSettings(): Promise<LoanSettings> {
       processing_fee_rate,
       legal_fee_rate,
       insurance_fee_rate,
-      monthly_administration_fee,
-      tracking_fee_monthly,
+      administration_fee_rate,
+      monitoring_fee_rate,
       parking_fee_per_day,
       security_registration_fee,
       stamp_duty_fee,
@@ -85,8 +85,8 @@ export async function getLoanSettings(): Promise<LoanSettings> {
     processingFeeRate: row.processing_fee_rate,
     legalFeeRate: row.legal_fee_rate,
     insuranceFeeRate: row.insurance_fee_rate,
-    monthlyAdministrationFee: row.monthly_administration_fee,
-    trackingFeeMonthly: row.tracking_fee_monthly,
+    administrationFeeRate: row.administration_fee_rate,
+    monitoringFeeRate: row.monitoring_fee_rate,
     parkingFeePerDay: row.parking_fee_per_day,
     securityRegistrationFee: row.security_registration_fee,
     stampDutyFee: row.stamp_duty_fee,
@@ -109,8 +109,8 @@ export async function saveLoanSettings(settings: LoanSettings) {
       processing_fee_rate = $2,
       legal_fee_rate = $3,
       insurance_fee_rate = $4,
-      monthly_administration_fee = $5,
-      tracking_fee_monthly = $6,
+      administration_fee_rate = $5,
+      monitoring_fee_rate = $6,
       parking_fee_per_day = $7,
       security_registration_fee = $8,
       stamp_duty_fee = $9,
@@ -125,8 +125,8 @@ export async function saveLoanSettings(settings: LoanSettings) {
       settings.processingFeeRate,
       settings.legalFeeRate,
       settings.insuranceFeeRate,
-      settings.monthlyAdministrationFee,
-      settings.trackingFeeMonthly,
+      settings.administrationFeeRate,
+      settings.monitoringFeeRate,
       settings.parkingFeePerDay,
       settings.securityRegistrationFee,
       settings.stampDutyFee,

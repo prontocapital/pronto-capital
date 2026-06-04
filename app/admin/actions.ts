@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { getLoanSettings, saveLoanSettings } from "@/lib/loan-settings";
+import { getSiteCopy, saveSiteCopy, SITE_COPY_KEYS, type SiteCopy } from "@/lib/site-copy";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/nextauth";
 
@@ -21,8 +23,8 @@ export async function updateLoanSettings(formData: FormData) {
     processingFeeRate: parseNumber(formData, "processingFeeRate"),
     legalFeeRate: parseNumber(formData, "legalFeeRate"),
     insuranceFeeRate: parseNumber(formData, "insuranceFeeRate"),
-    monthlyAdministrationFee: parseNumber(formData, "monthlyAdministrationFee"),
-    trackingFeeMonthly: parseNumber(formData, "trackingFeeMonthly"),
+    administrationFeeRate: parseNumber(formData, "administrationFeeRate"),
+    monitoringFeeRate: parseNumber(formData, "monitoringFeeRate"),
     parkingFeePerDay: parseNumber(formData, "parkingFeePerDay"),
     securityRegistrationFee: parseNumber(formData, "securityRegistrationFee"),
     stampDutyFee: parseNumber(formData, "stampDutyFee"),
@@ -48,5 +50,36 @@ export async function updateLoanSettings(formData: FormData) {
     ...nextSettings
   });
 
+  revalidatePath("/");
+
   redirect("/admin?status=success");
+}
+
+export async function updateSiteCopy(formData: FormData) {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/admin/login");
+
+  const currentCopy = await getSiteCopy();
+  const nextCopy = SITE_COPY_KEYS.reduce<SiteCopy>(
+    (copy, key) => ({
+      ...copy,
+      [key]: String(formData.get(key) ?? currentCopy[key]).trim()
+    }),
+    currentCopy
+  );
+
+  const hasEmptyValue = SITE_COPY_KEYS.some((key) => nextCopy[key].length === 0);
+
+  if (hasEmptyValue) {
+    redirect("/admin?status=copy-error");
+  }
+
+  await saveSiteCopy(nextCopy);
+
+  revalidatePath("/");
+  revalidatePath("/contact");
+  revalidatePath("/terms");
+  revalidatePath("/privacy");
+
+  redirect("/admin?status=copy-success");
 }

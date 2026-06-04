@@ -1403,6 +1403,11 @@ input[type="range"] {
   color: #fff;
 }
 
+.process-panel-centered {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+}
+
 .panel-brand .eyebrow,
 .panel-brand .lede,
 .panel-brand li {
@@ -2147,7 +2152,7 @@ input[type="range"] {
 .footer-grid {
   display: grid;
   gap: 2rem;
-  grid-template-columns: 1.2fr 0.8fr 0.9fr;
+  grid-template-columns: 1.2fr 0.75fr 0.85fr 0.9fr;
 }
 
 .footer-brand {
@@ -2171,10 +2176,20 @@ input[type="range"] {
   color: rgba(255, 255, 255, 0.76);
 }
 
+.footer-schedule {
+  line-height: 1.6;
+}
+
 .login-shell {
   width: min(calc(100% - 2rem), 980px);
   margin: 0 auto;
   padding: 4rem 0;
+}
+
+@media (min-width: 981px) {
+  .login-shell {
+    width: min(calc(100% - 2rem), 588px);
+  }
 }
 
 .admin-card,

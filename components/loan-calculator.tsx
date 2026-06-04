@@ -7,6 +7,7 @@ import { loanProducts } from "@/lib/loan-products";
 
 type Props = {
   settings: LoanSettings;
+  helperCopy?: string;
 };
 
 function formatCurrency(value: number) {
@@ -22,12 +23,14 @@ function calculateSimpleEstimate(amount: number, termMonths: number, settings: L
   const processingFee = amount * (settings.processingFeeRate / 100);
   const legalFee = amount * (settings.legalFeeRate / 100);
   const insuranceFee = amount * (settings.insuranceFeeRate / 100);
+  const administrationFee = amount * (settings.administrationFeeRate / 100);
+  const monitoringFee = amount * (settings.monitoringFeeRate / 100);
   const fixedUpfront = settings.securityRegistrationFee + settings.stampDutyFee;
-  const totalUpfront = processingFee + legalFee + insuranceFee + fixedUpfront;
+  const totalUpfront =
+    processingFee + legalFee + insuranceFee + administrationFee + monitoringFee + fixedUpfront;
   const netCash = Math.max(0, amount - totalUpfront);
   const totalInterest = amount * monthlyInterestRate * termMonths;
-  const monthlyFees = settings.monthlyAdministrationFee;
-  const monthlyPayment = (amount + totalInterest) / termMonths + monthlyFees;
+  const monthlyPayment = (amount + totalInterest) / termMonths;
   const totalRepayment = monthlyPayment * termMonths;
 
   return {
@@ -39,7 +42,7 @@ function calculateSimpleEstimate(amount: number, termMonths: number, settings: L
   };
 }
 
-export function LoanCalculator({ settings }: Props) {
+export function LoanCalculator({ settings, helperCopy }: Props) {
   const [selectedPurposeId, setSelectedPurposeId] = useState(loanProducts[0].id);
   const [amount, setAmount] = useState(8_000_000);
   const [termMonths, setTermMonths] = useState(settings.defaultTermMonths);
@@ -82,8 +85,8 @@ export function LoanCalculator({ settings }: Props) {
         <p className="eyebrow">Quick estimate</p>
         <h3>Choose what you need and see a simple repayment picture.</h3>
         <p className="feature-copy">
-          This is a friendly estimate to help you plan. Final figures are confirmed after review,
-          valuation, and documentation.
+          {helperCopy ??
+            "This is a friendly estimate to help you plan. Final figures are confirmed after review, valuation, and documentation."}
         </p>
       </div>
 

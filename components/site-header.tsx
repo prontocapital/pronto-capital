@@ -46,7 +46,7 @@ export function SiteHeader() {
             How It Works
           </a>
           <a href="/#calculator" onClick={closeMenu}>
-            Calculator
+            Loan Calculator
           </a>
           <a href="/faq" onClick={closeMenu}>
             FAQ

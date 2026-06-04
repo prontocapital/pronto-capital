@@ -1,5 +1,8 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getSiteCopy } from "@/lib/site-copy";
+
+export const dynamic = "force-dynamic";
 
 const effectiveDate = "18 May 2026";
 
@@ -131,7 +134,9 @@ const privacySections = [
   }
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const copy = await getSiteCopy();
+
   return (
     <main>
       <SiteHeader />
@@ -140,12 +145,8 @@ export default function PrivacyPage() {
         <div className="page-hero-panel page-hero-media legal-hero-media">
           <div className="shell page-hero-content">
             <p className="eyebrow eyebrow-light">Privacy policy</p>
-            <h1 className="section-title">How personal data is collected, used, shared, and protected.</h1>
-            <p className="lede">
-              This Privacy Policy explains how Pronto Capital handles personal information obtained
-              through the website, enquiry forms, calculators, and any connected digital lending
-              journey.
-            </p>
+            <h1 className="section-title">{copy.privacyHeadline}</h1>
+            <p className="lede">{copy.privacyIntro}</p>
           </div>
         </div>
       </section>

@@ -7,6 +7,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { loanProducts } from "@/lib/loan-products";
+import { getSiteCopy } from "@/lib/site-copy";
+
+export const dynamic = "force-dynamic";
 
 const proofStats = [
   {
@@ -130,7 +133,7 @@ const contactItems = [
 ] as const;
 
 export default async function HomePage() {
-  const settings = await getLoanSettings();
+  const [settings, copy] = await Promise.all([getLoanSettings(), getSiteCopy()]);
 
   return (
     <main>
@@ -139,14 +142,9 @@ export default async function HomePage() {
       <section className="hero-standard">
         <div className="hero-standard-grid">
           <div className="hero-copy">
-            <p className="eyebrow">Money for moments that matter</p>
-            <h1 className="headline">When pressure rises, Pronto helps you take the next step.</h1>
-            <p className="lede">
-              A loan is rarely just about money. It is about keeping a child in school, restocking a
-              shop, repairing a home, moving with reliable transport, or settling an urgent need
-              before it grows heavier. Pronto Capital helps Ugandan borrowers see a clearer path
-              from worry to action.
-            </p>
+            <p className="eyebrow">{copy.homeHeroEyebrow}</p>
+            <h1 className="headline">{copy.homeHeroHeadline}</h1>
+            <p className="lede">{copy.homeHeroBody}</p>
             <div className="hero-actions">
               <a className="button" href="#calculator">
                 See what is possible
@@ -202,12 +200,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section" id="about">
+      {/* <section className="section" id="about">
         <div className="shell">
           <div className="about-panel">
             <div className="about-copy">
               <p className="eyebrow">About Pronto Capital</p>
-              <h2 className="section-title">Short-term lending for people carrying real responsibilities.</h2>
+              <h2 className="section-title">{copy.homeAboutHeadline}</h2>
               <p className="lede">
                 Pronto Capital supports borrowers who need timely access to money for urgent needs,
                 school fees, business growth, working capital, vehicles, and home improvement. The
@@ -233,7 +231,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       <section className="section section-tight">
         <div className="shell">
@@ -264,12 +262,9 @@ export default async function HomePage() {
       <section className="section" id="products">
         <div className="shell">
           <div className="section-heading">
-            <p className="eyebrow">Find your fit</p>
-            <h2 className="section-title">The right loan for the need in front of you.</h2>
-            <p className="lede">
-              School fees. Business stock. A reliable car. A home project. An urgent personal need.
-              Choose the product that matches your moment and see how Pronto can help.
-            </p>
+            <p className="eyebrow">{copy.productsEyebrow}</p>
+            <h2 className="section-title">{copy.productsHeadline}</h2>
+            <p className="lede">{copy.productsBody}</p>
           </div>
 
           <ProductCarousel count={loanProducts.length}>
@@ -284,21 +279,18 @@ export default async function HomePage() {
         <div className="shell">
           <div className="section-heading section-heading-center">
             <p className="eyebrow">Start with clarity</p>
-            <h2 className="section-title">Know your direction before you apply.</h2>
-            <p className="lede">
-              Choose a product, enter the amount you need, and see an indicative view of your likely
-              cash received, upfront charges, and monthly repayment. Fewer surprises. More confidence.
-            </p>
+            <h2 className="section-title">{copy.calculatorHeadline}</h2>
+            <p className="lede">{copy.calculatorBody}</p>
           </div>
 
           <div className="calculator-wrap">
-            <LoanCalculator settings={settings} />
+            <LoanCalculator settings={settings} helperCopy={copy.calculatorHelperCopy} />
           </div>
         </div>
       </section>
 
       <section className="section section-band" id="process">
-        <div className="shell split-panel">
+        <div className="shell split-panel process-panel-centered">
           <div className="panel panel-brand">
             <p className="eyebrow">How it works</p>
             <h2 className="section-title">From “I need help” to “I know my next step.”</h2>
@@ -312,18 +304,18 @@ export default async function HomePage() {
             </ol>
           </div>
 
-          <div className="panel panel-outline">
+          {/* <div className="panel panel-outline">
             <p className="eyebrow">Clear pricing</p>
             <h3>No one should borrow in the dark.</h3>
             <p className="feature-copy">
               Your estimate gives you an early view of the amount requested, likely upfront charges,
               and expected monthly repayment before valuation and full credit review.
             </p>
-          </div>
+          </div> */}
         </div>
       </section>
 
-      <section className="section">
+      {/* <section className="section">
         <div className="shell trust-strip">
           {trustItems.map((item) => (
             <div key={item.label} className="trust-card">
@@ -335,7 +327,7 @@ export default async function HomePage() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
 
       <section className="section section-tight">
         <div className="shell">

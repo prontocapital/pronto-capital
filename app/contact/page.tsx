@@ -1,6 +1,9 @@
 import { EnquiryForm } from "@/components/enquiry-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getSiteCopy } from "@/lib/site-copy";
+
+export const dynamic = "force-dynamic";
 
 const contactSteps = [
   "Choose the loan type that best matches your need.",
@@ -9,23 +12,24 @@ const contactSteps = [
   "Send an enquiry so the team can guide the next step."
 ];
 
-const contactNotes = [
-  {
-    title: "Email",
-    body: "info@prontocapital.ug",
-    href: "mailto:info@prontocapital.ug?subject=Pronto%20Capital%20loan%20enquiry"
-  },
-  {
-    title: "Best first step",
-    body: "Start with the calculator so your enquiry already includes a likely amount and repayment period."
-  },
-  {
-    title: "What to remember",
-    body: "All estimates are indicative. Final terms depend on review, affordability, valuation, documentation, and approval."
-  }
-];
+export default async function ContactPage() {
+  const copy = await getSiteCopy();
+  const contactNotes = [
+    {
+      title: "Email",
+      body: copy.contactEmail,
+      href: `mailto:${copy.contactEmail}?subject=Pronto%20Capital%20loan%20enquiry`
+    },
+    {
+      title: "Best first step",
+      body: "Start with the calculator so your enquiry already includes a likely amount and repayment period."
+    },
+    {
+      title: "What to remember",
+      body: "All estimates are indicative. Final terms depend on review, affordability, valuation, documentation, and approval."
+    }
+  ];
 
-export default function ContactPage() {
   return (
     <main>
       <SiteHeader />
@@ -34,12 +38,8 @@ export default function ContactPage() {
         <div className="page-hero-panel page-hero-media contact-hero-media">
           <div className="shell page-hero-content">
             <p className="eyebrow eyebrow-light">Contact Pronto Capital</p>
-            <h1 className="section-title">Make your next step simple and informed.</h1>
-            <p className="lede">
-              Whether you are enquiring about an urgent need, school fees, business funding, or a
-              personal facility, the strongest place to begin is with a clear estimate and a short,
-              practical enquiry.
-            </p>
+            <h1 className="section-title">{copy.contactHeroHeadline}</h1>
+            <p className="lede">{copy.contactHeroBody}</p>
             <div className="hero-actions">
               <a className="button" href="/#calculator">
                 Start with an estimate

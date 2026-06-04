@@ -1,7 +1,8 @@
-import { updateLoanSettings } from "@/app/admin/actions";
+import { updateLoanSettings, updateSiteCopy } from "@/app/admin/actions";
 import { AdminLogoutButton } from "@/app/admin/logout-button";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { getLoanSettings } from "@/lib/loan-settings";
+import { getSiteCopy, type SiteCopy } from "@/lib/site-copy";
 
 type Props = {
   searchParams: Promise<{
@@ -15,8 +16,8 @@ type SettingField = {
     | "processingFeeRate"
     | "legalFeeRate"
     | "insuranceFeeRate"
-    | "monthlyAdministrationFee"
-    | "trackingFeeMonthly"
+    | "administrationFeeRate"
+    | "monitoringFeeRate"
     | "parkingFeePerDay"
     | "securityRegistrationFee"
     | "stampDutyFee"
@@ -37,10 +38,15 @@ type CopySection = {
   title: string;
   description: string;
   fields: Array<{
+    name: keyof SiteCopy;
     label: string;
     value: string;
     rows?: number;
   }>;
+};
+
+type CopySectionDefinition = Omit<CopySection, "fields"> & {
+  fields: Array<Omit<CopySection["fields"][number], "value">>;
 };
 
 const pricingFields: SettingField[] = [
@@ -76,17 +82,17 @@ const pricingFields: SettingField[] = [
 
 const operationalFields: SettingField[] = [
   {
-    name: "monthlyAdministrationFee",
-    label: "Monthly administration fee",
-    helper: "Recurring account handling fee included in repayments.",
-    step: "1000",
+    name: "administrationFeeRate",
+    label: "Administration fee",
+    helper: "Percentage of the gross amount applied, deducted upfront.",
+    step: "0.01",
     min: 0
   },
   {
-    name: "trackingFeeMonthly",
-    label: "Tracking fee per month",
-    helper: "Monthly monitoring charge where tracking applies.",
-    step: "1000",
+    name: "monitoringFeeRate",
+    label: "Monitoring fee",
+    helper: "Percentage of the gross amount applied, deducted upfront.",
+    step: "0.01",
     min: 0
   },
   {
@@ -146,7 +152,8 @@ const limitFields: SettingField[] = [
   }
 ];
 
-const copySections: CopySection[] = [
+function getCopySections(copy: SiteCopy): CopySection[] {
+  const sections: CopySectionDefinition[] = [
   {
     id: "home-copy",
     navLabel: "Home page",
@@ -155,23 +162,22 @@ const copySections: CopySection[] = [
     description: "Core first-screen and section copy used to explain Pronto Capital to visitors.",
     fields: [
       {
-        label: "Hero eyebrow",
-        value: "Money for moments that matter"
+        name: "homeHeroEyebrow",
+        label: "Hero eyebrow"
       },
       {
+        name: "homeHeroHeadline",
         label: "Hero headline",
-        value: "When pressure rises, Pronto helps you take the next step.",
         rows: 2
       },
       {
+        name: "homeHeroBody",
         label: "Hero body",
-        value:
-          "A loan is rarely just about money. It is about keeping a child in school, restocking a shop, repairing a home, moving with reliable transport, or settling an urgent need before it grows heavier. Pronto Capital helps Ugandan borrowers see a clearer path from worry to action.",
         rows: 5
       },
       {
+        name: "homeAboutHeadline",
         label: "About section headline",
-        value: "Short-term lending for people carrying real responsibilities.",
         rows: 2
       }
     ]
@@ -184,44 +190,41 @@ const copySections: CopySection[] = [
     description: "Copy that introduces loan products before customers compare their options.",
     fields: [
       {
-        label: "Section eyebrow",
-        value: "Find your fit"
+        name: "productsEyebrow",
+        label: "Section eyebrow"
       },
       {
+        name: "productsHeadline",
         label: "Section headline",
-        value: "The right loan for the need in front of you.",
         rows: 2
       },
       {
+        name: "productsBody",
         label: "Section body",
-        value:
-          "School fees. Business stock. A reliable car. A home project. An urgent personal need. Choose the product that matches your moment and see how Pronto can help.",
         rows: 4
       }
     ]
   },
   {
     id: "calculator-copy",
-    navLabel: "Calculator",
-    eyebrow: "Calculator",
-    title: "Calculator page copy",
+    navLabel: "Loan Calculator",
+    eyebrow: "Loan Calculator",
+    title: "Loan calculator page copy",
     description: "Copy wrapped around the public calculator and estimate experience.",
     fields: [
       {
+        name: "calculatorHeadline",
         label: "Section headline",
-        value: "Know your direction before you apply.",
         rows: 2
       },
       {
+        name: "calculatorBody",
         label: "Section body",
-        value:
-          "Choose a product, enter the amount you need, and see an indicative view of your likely cash received, upfront charges, and monthly repayment. Fewer surprises. More confidence.",
         rows: 4
       },
       {
-        label: "Calculator helper copy",
-        value:
-          "This is a friendly estimate to help you plan. Final figures are confirmed after review, valuation, and documentation.",
+        name: "calculatorHelperCopy",
+        label: "Loan calculator helper copy",
         rows: 3
       }
     ]
@@ -234,19 +237,18 @@ const copySections: CopySection[] = [
     description: "Copy customers see when they are ready to send an enquiry.",
     fields: [
       {
+        name: "contactHeroHeadline",
         label: "Hero headline",
-        value: "Make your next step simple and informed.",
         rows: 2
       },
       {
+        name: "contactHeroBody",
         label: "Hero body",
-        value:
-          "Whether you are enquiring about an urgent need, school fees, business funding, or a personal facility, the strongest place to begin is with a clear estimate and a short, practical enquiry.",
         rows: 4
       },
       {
-        label: "Contact email",
-        value: "info@prontocapital.ug"
+        name: "contactEmail",
+        label: "Contact email"
       }
     ]
   },
@@ -258,14 +260,13 @@ const copySections: CopySection[] = [
     description: "Top-level legal page copy for website terms and customer expectations.",
     fields: [
       {
+        name: "termsHeadline",
         label: "Page headline",
-        value: "The website terms that guide enquiries, information, and use of this site.",
         rows: 2
       },
       {
+        name: "termsIntro",
         label: "Intro copy",
-        value:
-          "These terms explain how Pronto Capital presents information online, how indicative estimates work, and how website visitors should use the site before any lending decision is made.",
         rows: 4
       }
     ]
@@ -278,19 +279,27 @@ const copySections: CopySection[] = [
     description: "Top-level privacy copy for customer data and digital enquiries.",
     fields: [
       {
+        name: "privacyHeadline",
         label: "Page headline",
-        value: "How personal data is collected, used, shared, and protected.",
         rows: 2
       },
       {
+        name: "privacyIntro",
         label: "Intro copy",
-        value:
-          "This Privacy Policy explains how Pronto Capital handles personal information obtained through the website, calculators, forms, customer-support channels, and any linked application journey.",
         rows: 4
       }
     ]
   }
-];
+  ];
+
+  return sections.map((section) => ({
+    ...section,
+    fields: section.fields.map((field) => ({
+      ...field,
+      value: copy[field.name]
+    }))
+  }));
+}
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-UG", {
@@ -307,7 +316,12 @@ function formatPercent(value: number) {
 }
 
 export default async function AdminPage({ searchParams }: Props) {
-  const [settings, params] = await Promise.all([getLoanSettings(), searchParams]);
+  const [settings, siteCopy, params] = await Promise.all([
+    getLoanSettings(),
+    getSiteCopy(),
+    searchParams
+  ]);
+  const copySections = getCopySections(siteCopy);
   const effectiveMinimum = Math.max(settings.minimumAmount, MINIMUM_LOAN_AMOUNT);
   const fieldValues = {
     ...settings,
@@ -387,10 +401,16 @@ export default async function AdminPage({ searchParams }: Props) {
           {params.status === "success" ? (
             <div className="flash flash-success">Loan settings saved.</div>
           ) : null}
+          {params.status === "copy-success" ? (
+            <div className="flash flash-success">Website copy saved.</div>
+          ) : null}
           {params.status === "error" ? (
             <div className="flash flash-error">
               Check the inputs. Minimum amount must be at least {formatCurrency(MINIMUM_LOAN_AMOUNT)}.
             </div>
+          ) : null}
+          {params.status === "copy-error" ? (
+            <div className="flash flash-error">Check the copy fields. None can be left blank.</div>
           ) : null}
 
           <section className="admin-hero" id="overview">
@@ -429,7 +449,11 @@ export default async function AdminPage({ searchParams }: Props) {
             </div>
           </section>
 
-          <section className="admin-copy-workspace" aria-labelledby="copy-workspace-title">
+          <form
+            className="admin-copy-workspace"
+            action={updateSiteCopy}
+            aria-labelledby="copy-workspace-title"
+          >
             <div className="admin-workspace-head">
               <div>
                 <span className="trust-label">Website copy</span>
@@ -445,7 +469,17 @@ export default async function AdminPage({ searchParams }: Props) {
                 <CopyEditorSection key={section.id} section={section} />
               ))}
             </div>
-          </section>
+
+            <div className="admin-save-bar">
+              <div>
+                <strong>Review copy before saving</strong>
+                <span>Changes update the public pages after the save completes.</span>
+              </div>
+              <button className="button" type="submit">
+                Save website copy
+              </button>
+            </div>
+          </form>
 
           <form className="admin-settings-form" action={updateLoanSettings} id="calculator-settings">
             <div className="admin-settings-grid">
@@ -458,8 +492,8 @@ export default async function AdminPage({ searchParams }: Props) {
               />
               <SettingsSection
                 eyebrow="Operations"
-                title="Recurring and handling fees"
-                description="Charges that support account handling, monitoring, and custody workflows."
+                title="Operational fee rates"
+                description="Handling and monitoring rates that scale with the requested loan amount."
                 fields={operationalFields}
                 values={fieldValues}
               />
@@ -506,9 +540,9 @@ function CopyEditorSection({ section }: { section: CopySection }) {
 
       <div className="admin-field-grid">
         {section.fields.map((field) => (
-          <label key={field.label} className="admin-field admin-copy-field">
+          <label key={field.name} className="admin-field admin-copy-field">
             <span>{field.label}</span>
-            <textarea defaultValue={field.value} rows={field.rows ?? 2} />
+            <textarea name={field.name} defaultValue={field.value} rows={field.rows ?? 2} required />
           </label>
         ))}
       </div>
