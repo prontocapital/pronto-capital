@@ -327,7 +327,6 @@ export default async function AdminPage({ searchParams }: Props) {
     ...settings,
     minimumAmount: effectiveMinimum
   };
-  const updatedAt = new Date(settings.updatedAt);
   const workspaceLinks = [
     { href: "#overview", label: "Dashboard", number: "01", active: true },
     { href: "#calculator-settings", label: "Calculator settings", number: "02" },
@@ -349,9 +348,19 @@ export default async function AdminPage({ searchParams }: Props) {
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <div>
+          <div className="admin-topbar-heading">
             <p className="admin-breadcrumb">Admin / Calculator settings</p>
-            <h1>Dashboard</h1>
+            <div className="admin-mobile-title-row">
+              <h1>Dashboard</h1>
+              <a
+                className="admin-secondary-link admin-mobile-site-link"
+                href="/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                View site
+              </a>
+            </div>
           </div>
           <div className="admin-topbar-actions">
             <a className="admin-secondary-link" href="/" target="_blank" rel="noreferrer">
@@ -388,11 +397,6 @@ export default async function AdminPage({ searchParams }: Props) {
                 an enquiry. Grouped controls make it easier to review pricing, operational fees, and
                 calculator limits before saving.
               </p>
-            </div>
-            <div className="admin-update-card">
-              <span className="trust-label">Last updated</span>
-              <strong>{updatedAt.toLocaleDateString()}</strong>
-              <span>{updatedAt.toLocaleTimeString()}</span>
             </div>
           </section>
 

@@ -2314,6 +2314,22 @@ input[type="range"] {
   font-size: 0.9rem;
 }
 
+.admin-sidebar-profile .button-ghost svg,
+.admin-mobile-profile .button-ghost svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-mobile-profile {
+  display: none;
+}
+
 .admin-avatar,
 .admin-topbar-avatar {
   display: grid;
@@ -2365,6 +2381,10 @@ input[type="range"] {
   margin: 0.2rem 0 0;
   font-size: 1.75rem;
   line-height: 1;
+}
+
+.admin-mobile-site-link {
+  display: none;
 }
 
 .admin-breadcrumb {
@@ -2736,6 +2756,36 @@ code {
     display: none;
   }
 
+  .admin-mobile-profile {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 0.9rem;
+    border-top: 1px solid rgba(7, 25, 55, 0.08);
+  }
+
+  .admin-mobile-profile > div:nth-child(2) {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .admin-mobile-profile span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .admin-mobile-profile .button-ghost {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+  }
+
+  .admin-topbar-actions {
+    display: none;
+  }
+
   .admin-content,
   .admin-topbar {
     padding-inline: 1rem;
@@ -2799,6 +2849,27 @@ code {
 }
 
 @media (max-width: 720px) {
+  .admin-topbar {
+    align-items: center;
+  }
+
+  .admin-topbar-heading {
+    width: 100%;
+  }
+
+  .admin-mobile-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.55rem;
+  }
+
+  .admin-mobile-title-row .admin-mobile-site-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
   .login-actions {
     margin-top: 1.5rem;
   }
@@ -2927,7 +2998,6 @@ code {
     width: 100%;
   }
 
-  .admin-topbar,
   .admin-hero,
   .admin-workspace-head,
   .admin-save-bar {

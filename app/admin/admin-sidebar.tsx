@@ -73,6 +73,17 @@ export function AdminSidebar({
             {link.label}
           </a>
         ))}
+
+        <div className="admin-mobile-profile">
+          <div className="admin-avatar" aria-hidden="true">
+            PC
+          </div>
+          <div>
+            <strong>Pronto Admin</strong>
+            <span>Calculator manager</span>
+          </div>
+          <AdminLogoutButton />
+        </div>
       </nav>
 
       <div className="admin-sidebar-profile">
