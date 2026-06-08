@@ -7,12 +7,12 @@ export function AdminLogoutButton() {
     <button
       className="button-ghost"
       type="button"
-      onClick={() => {
-        void signOut({ callbackUrl: "/admin/login" });
+      onClick={async () => {
+        await signOut({ redirect: false });
+        window.location.assign("/admin/login");
       }}
     >
       Log out
     </button>
   );
 }
-

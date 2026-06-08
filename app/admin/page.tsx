@@ -1,5 +1,5 @@
 import { updateLoanSettings, updateSiteCopy } from "@/app/admin/actions";
-import { AdminLogoutButton } from "@/app/admin/logout-button";
+import { AdminSidebar } from "@/app/admin/admin-sidebar";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { getSiteCopy, type SiteCopy } from "@/lib/site-copy";
@@ -328,58 +328,24 @@ export default async function AdminPage({ searchParams }: Props) {
     minimumAmount: effectiveMinimum
   };
   const updatedAt = new Date(settings.updatedAt);
+  const workspaceLinks = [
+    { href: "#overview", label: "Dashboard", number: "01", active: true },
+    { href: "#calculator-settings", label: "Calculator settings", number: "02" },
+    ...copySections.slice(0, 4).map((section, index) => ({
+      href: `#${section.id}`,
+      label: section.navLabel,
+      number: String(index + 3).padStart(2, "0")
+    }))
+  ];
+  const governanceLinks = copySections.slice(4).map((section, index) => ({
+    href: `#${section.id}`,
+    label: section.navLabel,
+    number: String(index + 7).padStart(2, "0")
+  }));
 
   return (
     <main className="admin-dashboard-shell">
-      <aside className="admin-sidebar" aria-label="Admin navigation">
-        <a className="brand-lockup brand-link admin-sidebar-brand" href="/admin">
-          <span className="brand-mark" aria-hidden="true">
-            <span className="brand-mark-loop brand-mark-loop-blue" />
-            <span className="brand-mark-loop brand-mark-loop-green" />
-          </span>
-          <span className="brand-wordmark">
-            <strong>PRONTO</strong>
-            <span>CAPITAL</span>
-          </span>
-        </a>
-
-        <nav className="admin-nav">
-          <span className="admin-nav-label">Workspace</span>
-          <a className="admin-nav-item is-active" href="#overview">
-            <span aria-hidden="true">01</span>
-            Dashboard
-          </a>
-          <a className="admin-nav-item" href="#calculator-settings">
-            <span aria-hidden="true">02</span>
-            Calculator settings
-          </a>
-          {copySections.slice(0, 4).map((section, index) => (
-            <a key={section.id} className="admin-nav-item" href={`#${section.id}`}>
-              <span aria-hidden="true">{String(index + 3).padStart(2, "0")}</span>
-              {section.navLabel}
-            </a>
-          ))}
-
-          <span className="admin-nav-label">Governance</span>
-          {copySections.slice(4).map((section, index) => (
-            <a key={section.id} className="admin-nav-item" href={`#${section.id}`}>
-              <span aria-hidden="true">{String(index + 7).padStart(2, "0")}</span>
-              {section.navLabel}
-            </a>
-          ))}
-        </nav>
-
-        <div className="admin-sidebar-profile">
-          <div className="admin-avatar" aria-hidden="true">
-            PC
-          </div>
-          <div>
-            <strong>Pronto Admin</strong>
-            <span>Calculator manager</span>
-          </div>
-          <AdminLogoutButton />
-        </div>
-      </aside>
+      <AdminSidebar workspaceLinks={workspaceLinks} governanceLinks={governanceLinks} />
 
       <section className="admin-main">
         <header className="admin-topbar">

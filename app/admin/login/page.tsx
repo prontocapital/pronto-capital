@@ -9,7 +9,10 @@ type Props = {
 
 export default async function AdminLoginPage({ searchParams }: Props) {
   const params = await searchParams;
-  const nextPath = params.next || "/admin";
+  const nextPath =
+    params.next === "/admin" || params.next?.startsWith("/admin/")
+      ? params.next
+      : "/admin";
 
   return (
     <main className="login-shell">

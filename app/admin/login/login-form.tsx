@@ -45,7 +45,7 @@ export function AdminLoginForm({ nextPath }: { nextPath: string }) {
             return;
           }
 
-          window.location.href = result.url ?? nextPath;
+          window.location.assign(nextPath);
         });
       }}
     >
@@ -76,7 +76,7 @@ export function AdminLoginForm({ nextPath }: { nextPath: string }) {
         </div>
       ) : null}
 
-      <div className="status-row">
+      <div className="status-row login-actions">
         <a className="button-ghost" href="/">
           Back to site
         </a>
