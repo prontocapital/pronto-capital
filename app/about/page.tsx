@@ -1,6 +1,6 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { faqItems } from "@/data/faqs";
+import { getFaqItems } from "@/lib/website-content";
 
 const values = [
   {
@@ -24,7 +24,11 @@ const approach = [
   "Keep communication practical, fast, and easy to follow from enquiry to decision."
 ];
 
-export default function AboutPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AboutPage() {
+  const faqItems = await getFaqItems();
+
   return (
     <main>
       <SiteHeader />

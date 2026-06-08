@@ -1,6 +1,6 @@
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
-import type { LoanProduct } from "@/lib/loan-products";
+import type { LoanProduct } from "@/lib/website-content";
 import { ProductIcon } from "@/components/product-icons";
 import Link from "next/link";
 

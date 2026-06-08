@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
-import { loanProducts } from "@/lib/loan-products";
 
 type EnquiryFormProps = {
   context: string;
@@ -21,8 +20,6 @@ type EnquiryFormProps = {
   lockLoanType?: boolean;
 };
 
-const loanTypes = loanProducts.map((product) => product.name);
-
 export function EnquiryForm({
   context,
   title = "Make an enquiry",
@@ -33,12 +30,41 @@ export function EnquiryForm({
   lockLoanType = false
 }: EnquiryFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [loanTypes, setLoanTypes] = useState<string[]>(
+    defaults?.loanType ? [defaults.loanType] : []
+  );
   const initialAmount = Number((defaults?.targetAmount ?? "").replace(/[^\d]/g, "")) || 5_000_000;
   const amountMin = defaults?.amountMin ?? MINIMUM_LOAN_AMOUNT;
   const amountMax = defaults?.amountMax ?? 60_000_000;
   const [selectedAmount, setSelectedAmount] = useState(
     Math.min(Math.max(initialAmount, amountMin), amountMax)
   );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/products")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Product request failed with status ${response.status}`);
+        }
+        return response.json() as Promise<Array<{ name: string }>>;
+      })
+      .then((products) => {
+        if (!cancelled) {
+          setLoanTypes(products.map((product) => product.name));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoanTypes(defaults?.loanType ? [defaults.loanType] : []);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [defaults?.loanType]);
 
   function formatCurrency(value: number) {
     return new Intl.NumberFormat("en-UG", {
@@ -132,7 +158,7 @@ export function EnquiryForm({
           ) : (
             <select name="loan_type" defaultValue={defaults?.loanType ?? ""} required>
               <option value="" disabled>
-                Select a loan type
+                {loanTypes.length > 0 ? "Select a loan type" : "Loading loan types..."}
               </option>
               {loanTypes.map((loanType) => (
                 <option key={loanType} value={loanType}>

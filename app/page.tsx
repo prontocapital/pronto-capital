@@ -6,8 +6,8 @@ import { ProductIcon } from "@/components/product-icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getLoanSettings } from "@/lib/loan-settings";
-import { loanProducts } from "@/lib/loan-products";
 import { getSiteCopy } from "@/lib/site-copy";
+import { getLoanProducts } from "@/lib/website-content";
 
 export const dynamic = "force-dynamic";
 
@@ -133,7 +133,11 @@ const contactItems = [
 ] as const;
 
 export default async function HomePage() {
-  const [settings, copy] = await Promise.all([getLoanSettings(), getSiteCopy()]);
+  const [settings, copy, loanProducts] = await Promise.all([
+    getLoanSettings(),
+    getSiteCopy(),
+    getLoanProducts()
+  ]);
 
   return (
     <main>
@@ -284,7 +288,11 @@ export default async function HomePage() {
           </div>
 
           <div className="calculator-wrap">
-            <LoanCalculator settings={settings} helperCopy={copy.calculatorHelperCopy} />
+            <LoanCalculator
+              settings={settings}
+              products={loanProducts}
+              helperCopy={copy.calculatorHelperCopy}
+            />
           </div>
         </div>
       </section>

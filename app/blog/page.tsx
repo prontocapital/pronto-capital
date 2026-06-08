@@ -1,8 +1,12 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { blogPosts } from "@/data/blog-posts";
+import { getBlogPosts } from "@/lib/website-content";
 
-export default function BlogPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BlogPage() {
+  const blogPosts = await getBlogPosts();
+
   return (
     <main>
       <SiteHeader />

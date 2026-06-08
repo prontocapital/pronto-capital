@@ -1,6 +1,4 @@
-import { isTransientDatabaseError, query } from "@/lib/db";
-import { promises as fs } from "node:fs";
-import path from "node:path";
+import { query } from "@/lib/db";
 
 export type LoanSettings = {
   monthlyInterestRate: number;
@@ -19,17 +17,7 @@ export type LoanSettings = {
   updatedAt: string;
 };
 
-async function readFallbackLoanSettings(): Promise<LoanSettings> {
-  const settingsPath = path.join(process.cwd(), "data", "loan-settings.json");
-  const raw = await fs.readFile(settingsPath, "utf8");
-  return JSON.parse(raw) as LoanSettings;
-}
-
 export async function getLoanSettings(): Promise<LoanSettings> {
-  if (!process.env.DATABASE_URL) {
-    return readFallbackLoanSettings();
-  }
-
   let result;
   try {
     result = await query<{
@@ -67,10 +55,6 @@ export async function getLoanSettings(): Promise<LoanSettings> {
     const code = (error as { code?: string } | null)?.code;
     if (code === "42P01") {
       throw new Error("Database not migrated. Run `npm run db:migrate`.");
-    }
-    if (isTransientDatabaseError(error)) {
-      console.warn("Loan settings database unavailable. Falling back to local defaults.", error);
-      return readFallbackLoanSettings();
     }
     throw error;
   }

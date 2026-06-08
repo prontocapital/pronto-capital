@@ -1,9 +1,13 @@
 import { GalleryGrid } from "@/components/gallery-grid";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { galleryImages } from "@/data/gallery-images";
+import { getGalleryImages } from "@/lib/website-content";
 
-export default function GalleryPage() {
+export const dynamic = "force-dynamic";
+
+export default async function GalleryPage() {
+  const galleryImages = await getGalleryImages();
+
   return (
     <main>
       <SiteHeader />

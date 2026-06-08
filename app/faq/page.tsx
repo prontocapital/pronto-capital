@@ -1,9 +1,13 @@
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { faqItems } from "@/data/faqs";
+import { getFaqItems } from "@/lib/website-content";
 
-export default function FaqPage() {
+export const dynamic = "force-dynamic";
+
+export default async function FaqPage() {
+  const faqItems = await getFaqItems();
+
   return (
     <main>
       <SiteHeader />

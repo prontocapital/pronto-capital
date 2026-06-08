@@ -1,8 +1,11 @@
 import dotenv from "dotenv";
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import { query } from "../lib/db";
+import { loanProducts } from "./content-seeds/loan-products";
+import { faqItems } from "./content-seeds/faqs";
+import { blogPosts } from "./content-seeds/blog-posts";
+import { galleryImages } from "./content-seeds/gallery-images";
 
 dotenv.config({ path: path.join(process.cwd(), ".env.local"), override: true });
 dotenv.config({ path: path.join(process.cwd(), ".env"), override: true });
@@ -25,6 +28,50 @@ type LoanSettingsSeed = {
 };
 
 type SiteCopySeed = Record<string, string>;
+
+const loanSettingsSeed: LoanSettingsSeed = {
+  monthlyInterestRate: 2.8,
+  processingFeeRate: 7,
+  legalFeeRate: 1.5,
+  insuranceFeeRate: 2,
+  administrationFeeRate: 2,
+  monitoringFeeRate: 1,
+  parkingFeePerDay: 5000,
+  securityRegistrationFee: 225000,
+  stampDutyFee: 15000,
+  decaveatingFee: 100000,
+  minimumAmount: 5000000,
+  maximumAmount: 60000000,
+  defaultTermMonths: 6,
+  updatedAt: "2026-05-17T00:00:00.000Z"
+};
+
+const siteCopySeed: SiteCopySeed = {
+  homeHeroEyebrow: "Money for moments that matter",
+  homeHeroHeadline: "When pressure rises, Pronto helps you take the next step.",
+  homeHeroBody:
+    "A loan is rarely just about money. It is about keeping a child in school, restocking a shop, repairing a home, moving with reliable transport, or settling an urgent need before it grows heavier. Pronto Capital helps Ugandan borrowers see a clearer path from worry to action.",
+  homeAboutHeadline: "Short-term lending for people carrying real responsibilities.",
+  productsEyebrow: "Find your fit",
+  productsHeadline: "The right loan for the need in front of you.",
+  productsBody:
+    "School fees. Business stock. A reliable car. A home project. An urgent personal need. Choose the product that matches your moment and see how Pronto can help.",
+  calculatorHeadline: "Know your direction before you apply.",
+  calculatorBody:
+    "Choose a product, enter the amount you need, and see an indicative view of your likely cash received, upfront charges, and monthly repayment. Fewer surprises. More confidence.",
+  calculatorHelperCopy:
+    "This is a friendly estimate to help you plan. Final figures are confirmed after review, valuation, and documentation.",
+  contactHeroHeadline: "Make your next step simple and informed.",
+  contactHeroBody:
+    "Whether you are enquiring about an urgent need, school fees, business funding, or a personal facility, the strongest place to begin is with a clear estimate and a short, practical enquiry.",
+  contactEmail: "info@prontocapital.ug",
+  termsHeadline: "The website terms that guide enquiries, information, and use of this site.",
+  termsIntro:
+    "These terms explain how Pronto Capital presents information online, how indicative estimates work, and how website visitors should use the site before any lending decision is made.",
+  privacyHeadline: "How personal data is collected, used, shared, and protected.",
+  privacyIntro:
+    "This Privacy Policy explains how Pronto Capital handles personal information obtained through the website, calculators, forms, customer-support channels, and any linked application journey."
+};
 
 async function migrate() {
   if (!process.env.DATABASE_URL) {
@@ -71,6 +118,14 @@ async function migrate() {
     )
   `);
 
+  await query(`
+    create table if not exists public.website_content (
+      key text primary key,
+      payload jsonb not null,
+      updated_at timestamptz not null default now()
+    )
+  `);
+
   await query(
     "alter table public.loan_settings add column if not exists administration_fee_rate double precision not null default 2"
   );
@@ -106,10 +161,6 @@ async function migrate() {
     "select count(*)::text as count from public.loan_settings"
   );
   if (Number(settings.rows[0]?.count ?? 0) === 0) {
-    const settingsPath = path.join(process.cwd(), "data", "loan-settings.json");
-    const raw = await fs.readFile(settingsPath, "utf8");
-    const seed = JSON.parse(raw) as LoanSettingsSeed;
-
     await query(
       `insert into public.loan_settings (
         id,
@@ -131,27 +182,23 @@ async function migrate() {
         1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14
       )`,
       [
-        seed.monthlyInterestRate,
-        seed.processingFeeRate,
-        seed.legalFeeRate,
-        seed.insuranceFeeRate,
-        seed.administrationFeeRate,
-        seed.monitoringFeeRate,
-        seed.parkingFeePerDay,
-        seed.securityRegistrationFee,
-        seed.stampDutyFee,
-        seed.decaveatingFee,
-        seed.minimumAmount,
-        seed.maximumAmount,
-        seed.defaultTermMonths,
-        seed.updatedAt
+        loanSettingsSeed.monthlyInterestRate,
+        loanSettingsSeed.processingFeeRate,
+        loanSettingsSeed.legalFeeRate,
+        loanSettingsSeed.insuranceFeeRate,
+        loanSettingsSeed.administrationFeeRate,
+        loanSettingsSeed.monitoringFeeRate,
+        loanSettingsSeed.parkingFeePerDay,
+        loanSettingsSeed.securityRegistrationFee,
+        loanSettingsSeed.stampDutyFee,
+        loanSettingsSeed.decaveatingFee,
+        loanSettingsSeed.minimumAmount,
+        loanSettingsSeed.maximumAmount,
+        loanSettingsSeed.defaultTermMonths,
+        loanSettingsSeed.updatedAt
       ]
     );
   }
-
-  const siteCopyPath = path.join(process.cwd(), "data", "site-copy.json");
-  const siteCopyRaw = await fs.readFile(siteCopyPath, "utf8");
-  const siteCopySeed = JSON.parse(siteCopyRaw) as SiteCopySeed;
 
   const siteCopyUpdatedAt = new Date().toISOString();
 
@@ -161,6 +208,22 @@ async function migrate() {
        values ($1, $2, $3)
        on conflict (key) do nothing`,
       [key, value, siteCopyUpdatedAt]
+    );
+  }
+
+  const websiteContentSeed = {
+    loanProducts,
+    faqs: faqItems,
+    blogPosts,
+    galleryImages
+  };
+
+  for (const [key, payload] of Object.entries(websiteContentSeed)) {
+    await query(
+      `insert into public.website_content (key, payload, updated_at)
+       values ($1, $2::jsonb, $3)
+       on conflict (key) do nothing`,
+      [key, JSON.stringify(payload), siteCopyUpdatedAt]
     );
   }
 }

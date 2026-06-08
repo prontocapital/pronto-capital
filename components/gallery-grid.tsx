@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { GalleryImage } from "@/data/gallery-images";
+import type { GalleryImage } from "@/lib/website-content";
 
 type Props = {
   images: GalleryImage[];

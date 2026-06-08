@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import type { LoanSettings } from "@/lib/loan-settings";
-import { loanProducts } from "@/lib/loan-products";
+import type { LoanProduct } from "@/lib/website-content";
 
 type Props = {
   settings: LoanSettings;
+  products: LoanProduct[];
   helperCopy?: string;
 };
 
@@ -42,13 +43,13 @@ function calculateSimpleEstimate(amount: number, termMonths: number, settings: L
   };
 }
 
-export function LoanCalculator({ settings, helperCopy }: Props) {
-  const [selectedPurposeId, setSelectedPurposeId] = useState(loanProducts[0].id);
+export function LoanCalculator({ settings, products, helperCopy }: Props) {
+  const [selectedPurposeId, setSelectedPurposeId] = useState(products[0].id);
   const [amount, setAmount] = useState(8_000_000);
   const [termMonths, setTermMonths] = useState(settings.defaultTermMonths);
 
   const selectedPurpose =
-    loanProducts.find((product) => product.id === selectedPurposeId) ?? loanProducts[0];
+    products.find((product) => product.id === selectedPurposeId) ?? products[0];
   const amountMin = Math.max(settings.minimumAmount, MINIMUM_LOAN_AMOUNT);
 
   function updateAmountFromInput(value: string) {
@@ -98,7 +99,7 @@ export function LoanCalculator({ settings, helperCopy }: Props) {
             value={selectedPurposeId}
             onChange={(event) => setSelectedPurposeId(event.target.value)}
           >
-            {loanProducts.map((purpose) => (
+            {products.map((purpose) => (
               <option key={purpose.id} value={purpose.id}>
                 {purpose.name}
               </option>

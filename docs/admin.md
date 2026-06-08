@@ -10,8 +10,9 @@ Make sure `DATABASE_URL` is a real hostname (not the placeholder `...@host:5432/
 
 ## Loan settings persistence
 
-Loan settings are stored in Postgres (`loan_settings` table). Run `npm run db:migrate` to create
-tables and seed initial values from `data/loan-settings.json`.
+Loan settings and editable site copy are stored in Postgres. Products, FAQs, blog posts, and
+gallery metadata are stored in the `website_content` table. Run `npm run db:migrate` to create the
+tables and seed their initial values.
 
 ## Troubleshooting login
 

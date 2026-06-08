@@ -1,6 +1,4 @@
-import { isTransientDatabaseError, query } from "@/lib/db";
-import { promises as fs } from "node:fs";
-import path from "node:path";
+import { query } from "@/lib/db";
 
 export type SiteCopy = {
   homeHeroEyebrow: string;
@@ -42,39 +40,24 @@ export const SITE_COPY_KEYS = [
   "privacyIntro"
 ] as const;
 
-async function readFallbackSiteCopy(): Promise<SiteCopy> {
-  const copyPath = path.join(process.cwd(), "data", "site-copy.json");
-  const raw = await fs.readFile(copyPath, "utf8");
-  return JSON.parse(raw) as SiteCopy;
-}
-
 export async function getSiteCopy(): Promise<SiteCopy> {
-  const fallback = await readFallbackSiteCopy();
-
-  if (!process.env.DATABASE_URL) {
-    return fallback;
-  }
-
   try {
     const result = await query<{ key: keyof SiteCopy; value: string }>(
       "select key, value from public.site_copy"
     );
 
-    return result.rows.reduce<SiteCopy>(
-      (copy, row) => ({
-        ...copy,
-        [row.key]: row.value
-      }),
-      fallback
-    );
+    const copy = Object.fromEntries(result.rows.map((row) => [row.key, row.value]));
+    const missingKeys = SITE_COPY_KEYS.filter((key) => typeof copy[key] !== "string");
+
+    if (missingKeys.length > 0) {
+      throw new Error(`Site copy is incomplete. Missing keys: ${missingKeys.join(", ")}`);
+    }
+
+    return copy as SiteCopy;
   } catch (error) {
     const code = (error as { code?: string } | null)?.code;
     if (code === "42P01") {
       throw new Error("Database not migrated. Run `npm run db:migrate`.");
-    }
-    if (isTransientDatabaseError(error)) {
-      console.warn("Site copy database unavailable. Falling back to local defaults.", error);
-      return fallback;
     }
     throw error;
   }
