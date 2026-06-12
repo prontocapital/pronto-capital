@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getFaqItems } from "@/lib/website-content";
@@ -69,14 +70,60 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      <section className="section ceo-section">
+        <div className="shell">
+          <div className="ceo-panel">
+            <div className="ceo-portrait-wrap">
+              <Image
+                src="/barbara-mugeni-ceo.jpeg"
+                alt="Barbara Mugeni, CEO of Pronto Capital"
+                className="ceo-portrait"
+                width={683}
+                height={1024}
+                sizes="(max-width: 980px) 100vw, 42vw"
+              />
+              <div className="ceo-name-card">
+                <strong>Barbara Mugeni</strong>
+                <span>Chief Executive Officer</span>
+              </div>
+            </div>
+
+            <div className="ceo-message">
+              <p className="eyebrow">Message from our CEO</p>
+              <h2 className="section-title">Finance should create confidence, opportunity, and forward movement.</h2>
+              <div className="ceo-quote">
+                <p>
+                  At Pronto Capital, we understand that every financing request carries a personal
+                  story: a family need, a business ambition, or an opportunity that cannot wait.
+                  That is why we are committed to making access to finance swift, transparent, and
+                  respectful.
+                </p>
+                <p>
+                  Our promise is to listen carefully, communicate clearly, and serve with
+                  excellence. We want every client to feel informed and supported as they take
+                  their next step toward growth.
+                </p>
+              </div>
+              <div className="ceo-signature">
+                <strong>Barbara Mugeni</strong>
+                <span>CEO, Pronto Capital</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="section">
         <div className="shell split-panel">
-          <div className="panel panel-brand">
+          <div className="panel panel-brand guided-steps-panel">
             <p className="eyebrow">Our approach</p>
             <h2 className="section-title">Clear borrowing guidance first, full credit review where it matters.</h2>
-            <ol className="process-list">
-              {approach.map((step) => (
-                <li key={step}>{step}</li>
+            <ol className="process-list guided-steps-list">
+              {approach.map((step, index) => (
+                <li key={step}>
+                  <span className="guided-step-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span>{step}</span>
+                </li>
               ))}
             </ol>
           </div>

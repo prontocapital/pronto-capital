@@ -54,12 +54,15 @@ export default async function ContactPage() {
 
       <section className="section section-tight">
         <div className="shell split-panel">
-          <div className="panel panel-brand">
+          <div className="panel panel-brand guided-steps-panel">
             <p className="eyebrow">How to prepare</p>
             <h2 className="section-title">A better enquiry starts with a little context.</h2>
-            <ol className="process-list">
-              {contactSteps.map((step) => (
-                <li key={step}>{step}</li>
+            <ol className="process-list guided-steps-list">
+              {contactSteps.map((step, index) => (
+                <li key={step}>
+                  <span className="guided-step-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span>{step}</span>
+                </li>
               ))}
             </ol>
           </div>

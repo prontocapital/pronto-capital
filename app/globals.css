@@ -921,6 +921,90 @@ input[type="range"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.values-section {
+  position: relative;
+  overflow: hidden;
+  padding-top: 1rem;
+}
+
+.values-section::before {
+  content: "";
+  position: absolute;
+  top: 8rem;
+  left: -7rem;
+  width: 18rem;
+  height: 18rem;
+  border: 3rem solid rgba(41, 162, 71, 0.08);
+  border-radius: 38%;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.values-grid {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.value-card {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 18rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(244, 248, 255, 0.98)),
+    linear-gradient(135deg, rgba(41, 162, 71, 0.06), rgba(3, 55, 141, 0.04));
+}
+
+.value-card:nth-child(even) {
+  transform: translateY(1.5rem);
+}
+
+.value-card:nth-child(even):hover {
+  transform: translateY(calc(1.5rem - 4px));
+}
+
+.value-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(3, 55, 141, 0.2);
+  box-shadow: 0 26px 56px rgba(3, 55, 141, 0.12);
+}
+
+.value-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.value-icon {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.value-icon svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.value-number {
+  color: rgba(3, 55, 141, 0.16);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.value-card h3 {
+  margin: 0.35rem 0 0;
+  color: var(--primary);
+  font-size: 1.35rem;
+}
+
 .advantage-card,
 .testimonial-card {
   display: grid;
@@ -1445,6 +1529,40 @@ input[type="range"] {
   width: 1.8rem;
   height: 1.8rem;
   color: var(--accent);
+}
+
+.guided-steps-panel {
+  min-width: 0;
+}
+
+.guided-steps-panel .section-title {
+  max-width: 14ch;
+  font-size: clamp(2rem, 3.4vw, 3.35rem);
+}
+
+.guided-steps-list li {
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+}
+
+.guided-steps-list li > span:last-child {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+
+.guided-step-number {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .policy-grid {
@@ -1977,6 +2095,120 @@ input[type="range"] {
 .info-card h2 {
   margin: 0;
   font-size: 1.3rem;
+}
+
+.ceo-section {
+  padding-top: 0.5rem;
+}
+
+.ceo-panel {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(320px, 0.82fr) minmax(0, 1.18fr);
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: var(--shadow);
+}
+
+.ceo-portrait-wrap {
+  position: relative;
+  min-height: 40rem;
+  background: var(--primary-strong);
+}
+
+.ceo-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+.ceo-portrait-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(2, 39, 95, 0.52) 100%);
+  pointer-events: none;
+}
+
+.ceo-name-card {
+  position: absolute;
+  z-index: 1;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.ceo-name-card strong {
+  color: var(--primary);
+  font-size: 1.15rem;
+}
+
+.ceo-name-card span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.ceo-message {
+  position: relative;
+  align-self: center;
+  padding: clamp(2rem, 5vw, 4.5rem);
+}
+
+.ceo-message::before {
+  content: "“";
+  position: absolute;
+  top: 1rem;
+  right: 2.5rem;
+  color: rgba(41, 162, 71, 0.12);
+  font-family: Georgia, serif;
+  font-size: 9rem;
+  line-height: 1;
+}
+
+.ceo-message .section-title {
+  max-width: 13ch;
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+}
+
+.ceo-quote {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.ceo-quote p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.8;
+}
+
+.ceo-signature {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.ceo-signature strong {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.ceo-signature span {
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .enquiry-form {
@@ -2667,12 +2899,27 @@ code {
   .about-panel,
   .info-grid,
   .advantage-grid,
+  .values-grid,
   .testimonial-grid,
+  .ceo-panel,
   .contact-layout,
   .enquiry-grid,
   .admin-copy-grid,
   .admin-settings-grid {
     grid-template-columns: 1fr;
+  }
+
+  .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .value-card:nth-child(even),
+  .value-card:nth-child(even):hover {
+    transform: none;
+  }
+
+  .ceo-portrait-wrap {
+    min-height: 38rem;
   }
 
   .admin-metric-grid {
@@ -2849,6 +3096,32 @@ code {
 }
 
 @media (max-width: 720px) {
+  .values-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .value-card {
+    min-height: auto;
+  }
+
+  .ceo-panel {
+    border-radius: 24px;
+  }
+
+  .ceo-portrait-wrap {
+    min-height: 31rem;
+  }
+
+  .ceo-message {
+    padding: 2rem 1.45rem 2.25rem;
+  }
+
+  .ceo-message::before {
+    top: 0.25rem;
+    right: 1rem;
+    font-size: 6rem;
+  }
+
   .admin-topbar {
     align-items: center;
   }
@@ -2961,6 +3234,10 @@ code {
     grid-template-columns: minmax(0, 1fr);
     font-size: 1rem;
     line-height: 1.55;
+  }
+
+  .guided-steps-list li {
+    grid-template-columns: 3rem minmax(0, 1fr);
   }
 
   .about-policy-grid {

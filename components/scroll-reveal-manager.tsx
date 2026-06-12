@@ -7,6 +7,8 @@ const revealSelectors = [
   ".stat-card",
   ".about-point",
   ".advantage-card",
+  ".value-card",
+  ".ceo-panel",
   ".product-card",
   ".testimonial-card",
   ".faq-card",

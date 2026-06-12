@@ -71,6 +71,33 @@ const advantagePoints = [
   }
 ] as const;
 
+const companyValues = [
+  {
+    icon: "shield",
+    number: "01",
+    title: "Transparency",
+    body: "We communicate clearly about our terms, processes, and expectations so every client can make an informed decision."
+  },
+  {
+    icon: "checklist",
+    number: "02",
+    title: "Excellence",
+    body: "We hold ourselves to a high standard in every interaction, from the first enquiry through to the final decision."
+  },
+  {
+    icon: "bolt",
+    number: "03",
+    title: "Swift service",
+    body: "We respect the urgency behind every request and work efficiently to provide clear, timely responses."
+  },
+  {
+    icon: "growth",
+    number: "04",
+    title: "Growth oriented",
+    body: "We create financing experiences that help individuals, families, and businesses move toward lasting progress."
+  }
+] as const;
+
 const aboutPoints = [
   {
     icon: "clock",
@@ -257,6 +284,34 @@ export default async function HomePage() {
                   <h3>{point.title}</h3>
                 </div>
                 <p className="feature-copy">{point.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section values-section">
+        <div className="shell">
+          <div className="section-heading section-heading-center">
+            <p className="eyebrow">Our values</p>
+            <h2 className="section-title">The principles behind every Pronto experience.</h2>
+            <p className="lede">
+              How we serve matters just as much as the finance we provide. These values shape every
+              conversation, decision, and client relationship.
+            </p>
+          </div>
+
+          <div className="values-grid">
+            {companyValues.map((value) => (
+              <article key={value.title} className="panel value-card">
+                <div className="value-card-topline">
+                  <span className="value-icon">
+                    <ProductIcon name={value.icon} />
+                  </span>
+                  <span className="value-number">{value.number}</span>
+                </div>
+                <h3>{value.title}</h3>
+                <p className="feature-copy">{value.body}</p>
               </article>
             ))}
           </div>
