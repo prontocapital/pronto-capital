@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const proofStats = [
   {
     icon: "briefcase",
-    value: "9 loan products",
+    value: "Tailored Loan Products",
     label: "Support for the moments families and businesses cannot afford to delay"
   },
   {
