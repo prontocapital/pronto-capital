@@ -35,8 +35,8 @@ export function SiteFooter() {
           <h3 className="footer-title">Contact</h3>
           <div className="footer-links">
             <a href="mailto:info@prontocapital.ug">info@prontocapital.ug</a>
-            <span>Pronto Capital</span>
-            <span>Indicative results remain subject to review and approval.</span>
+            <a href="tel:+256761749762">+256 761 749 762</a>
+            <span>Block B, 3rd Floor, Forest Mall, Lugogo Bypass, Kampala</span>
           </div>
         </div>
 

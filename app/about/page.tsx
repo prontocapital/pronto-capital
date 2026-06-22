@@ -76,14 +76,14 @@ export default async function AboutPage() {
             <div className="ceo-portrait-wrap">
               <Image
                 src="/barbara-mugeni-ceo.jpeg"
-                alt="Barbara Mugeni, CEO of Pronto Capital"
+                alt="Barbara Mugeni Ichumar, CEO of Pronto Capital"
                 className="ceo-portrait"
                 width={683}
                 height={1024}
                 sizes="(max-width: 980px) 100vw, 42vw"
               />
               <div className="ceo-name-card">
-                <strong>Barbara Mugeni</strong>
+                <strong>Barbara Mugeni Ichumar</strong>
                 <span>Chief Executive Officer</span>
               </div>
             </div>
@@ -105,7 +105,7 @@ export default async function AboutPage() {
                 </p>
               </div>
               <div className="ceo-signature">
-                <strong>Barbara Mugeni</strong>
+                <strong>Barbara Mugeni Ichumar</strong>
                 <span>CEO, Pronto Capital</span>
               </div>
             </div>

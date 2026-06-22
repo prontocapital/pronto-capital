@@ -21,6 +21,15 @@ export default async function ContactPage() {
       href: `mailto:${copy.contactEmail}?subject=Pronto%20Capital%20loan%20enquiry`
     },
     {
+      title: "Office line",
+      body: "+256 761 749 762",
+      href: "tel:+256761749762"
+    },
+    {
+      title: "Physical address",
+      body: "Block B, 3rd Floor, Forest Mall, Lugogo Bypass, Kampala"
+    },
+    {
       title: "Best first step",
       body: "Start with the calculator so your enquiry already includes a likely amount and repayment period."
     },
