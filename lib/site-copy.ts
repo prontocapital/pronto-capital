@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import { canUseDatabaseReadFallback, query } from "@/lib/db";
 
 export type SiteCopy = {
   homeHeroEyebrow: string;
@@ -40,6 +40,33 @@ export const SITE_COPY_KEYS = [
   "privacyIntro"
 ] as const;
 
+export const DEFAULT_SITE_COPY: SiteCopy = {
+  homeHeroEyebrow: "Money for moments that matter",
+  homeHeroHeadline: "When pressure rises, Pronto helps you take the next step.",
+  homeHeroBody:
+    "A loan is rarely just about money. It is about keeping a child in school, restocking a shop, repairing a home, moving with reliable transport, or settling an urgent need before it grows heavier. Pronto Capital helps Ugandan borrowers see a clearer path from worry to action.",
+  homeAboutHeadline: "Short-term lending for people carrying real responsibilities.",
+  productsEyebrow: "Find your fit",
+  productsHeadline: "The right loan for the need in front of you.",
+  productsBody:
+    "School fees. Business stock. A reliable car. A home project. An urgent personal need. Choose the product that matches your moment and see how Pronto can help.",
+  calculatorHeadline: "Know your direction before you apply.",
+  calculatorBody:
+    "Choose a product, enter the amount you need, and see an indicative view of your likely cash received, upfront charges, and monthly repayment. Fewer surprises. More confidence.",
+  calculatorHelperCopy:
+    "This is a friendly estimate to help you plan. Final figures are confirmed after review, valuation, and documentation.",
+  contactHeroHeadline: "Make your next step simple and informed.",
+  contactHeroBody:
+    "Whether you are enquiring about an urgent need, school fees, business funding, or a personal facility, the strongest place to begin is with a clear estimate and a short, practical enquiry.",
+  contactEmail: "info@prontocapital.ug",
+  termsHeadline: "The website terms that guide enquiries, information, and use of this site.",
+  termsIntro:
+    "These terms explain how Pronto Capital presents information online, how indicative estimates work, and how website visitors should use the site before any lending decision is made.",
+  privacyHeadline: "How personal data is collected, used, shared, and protected.",
+  privacyIntro:
+    "This Privacy Policy explains how Pronto Capital handles personal information obtained through the website, calculators, forms, customer-support channels, and any linked application journey."
+};
+
 export async function getSiteCopy(): Promise<SiteCopy> {
   try {
     const result = await query<{ key: keyof SiteCopy; value: string }>(
@@ -58,6 +85,9 @@ export async function getSiteCopy(): Promise<SiteCopy> {
     const code = (error as { code?: string } | null)?.code;
     if (code === "42P01") {
       throw new Error("Database not migrated. Run `npm run db:migrate`.");
+    }
+    if (canUseDatabaseReadFallback(error)) {
+      return DEFAULT_SITE_COPY;
     }
     throw error;
   }

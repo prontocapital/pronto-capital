@@ -1,8 +1,8 @@
-import { query } from "@/lib/db";
-import type { LoanProduct } from "@/scripts/content-seeds/loan-products";
-import type { FaqItem } from "@/scripts/content-seeds/faqs";
-import type { BlogPost } from "@/scripts/content-seeds/blog-posts";
-import type { GalleryImage } from "@/scripts/content-seeds/gallery-images";
+import { canUseDatabaseReadFallback, query } from "@/lib/db";
+import { loanProducts, type LoanProduct } from "@/scripts/content-seeds/loan-products";
+import { faqItems, type FaqItem } from "@/scripts/content-seeds/faqs";
+import { blogPosts, type BlogPost } from "@/scripts/content-seeds/blog-posts";
+import { galleryImages, type GalleryImage } from "@/scripts/content-seeds/gallery-images";
 
 export type { LoanProduct, FaqItem, BlogPost, GalleryImage };
 
@@ -11,6 +11,13 @@ type WebsiteContent = {
   faqs: FaqItem[];
   blogPosts: BlogPost[];
   galleryImages: GalleryImage[];
+};
+
+const defaultWebsiteContent: WebsiteContent = {
+  loanProducts,
+  faqs: faqItems,
+  blogPosts,
+  galleryImages
 };
 
 async function getWebsiteContent<K extends keyof WebsiteContent>(
@@ -28,12 +35,15 @@ async function getWebsiteContent<K extends keyof WebsiteContent>(
     if (code === "42P01") {
       throw new Error("Database not migrated. Run `npm run db:migrate`.");
     }
+    if (canUseDatabaseReadFallback(error)) {
+      return defaultWebsiteContent[key];
+    }
     throw error;
   }
 
   const payload = result.rows[0]?.payload;
   if (!Array.isArray(payload) || payload.length === 0) {
-    throw new Error(`Website content is missing or empty: ${key}`);
+    return defaultWebsiteContent[key];
   }
 
   return payload;

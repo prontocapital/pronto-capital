@@ -47,3 +47,13 @@ export function isTransientDatabaseError(error: unknown) {
     code === "ECONNREFUSED"
   );
 }
+
+export function canUseDatabaseReadFallback(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+
+  return (
+    isTransientDatabaseError(error) ||
+    message.includes("Missing DATABASE_URL") ||
+    message.includes("active time quota")
+  );
+}

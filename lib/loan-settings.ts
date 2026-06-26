@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import { canUseDatabaseReadFallback, query } from "@/lib/db";
 
 export type LoanSettings = {
   monthlyInterestRate: number;
@@ -15,6 +15,23 @@ export type LoanSettings = {
   maximumAmount: number;
   defaultTermMonths: number;
   updatedAt: string;
+};
+
+export const DEFAULT_LOAN_SETTINGS: LoanSettings = {
+  monthlyInterestRate: 2.8,
+  processingFeeRate: 7,
+  legalFeeRate: 1.5,
+  insuranceFeeRate: 2,
+  administrationFeeRate: 2,
+  monitoringFeeRate: 1,
+  parkingFeePerDay: 5000,
+  securityRegistrationFee: 225000,
+  stampDutyFee: 15000,
+  decaveatingFee: 100000,
+  minimumAmount: 5000000,
+  maximumAmount: 60000000,
+  defaultTermMonths: 6,
+  updatedAt: "2026-05-17T00:00:00.000Z"
 };
 
 export async function getLoanSettings(): Promise<LoanSettings> {
@@ -56,12 +73,15 @@ export async function getLoanSettings(): Promise<LoanSettings> {
     if (code === "42P01") {
       throw new Error("Database not migrated. Run `npm run db:migrate`.");
     }
+    if (canUseDatabaseReadFallback(error)) {
+      return DEFAULT_LOAN_SETTINGS;
+    }
     throw error;
   }
 
   const row = result.rows[0];
   if (!row) {
-    throw new Error("Loan settings not initialized. Run with DATABASE_URL + ADMIN_PASSWORD to seed.");
+    return DEFAULT_LOAN_SETTINGS;
   }
 
   return {
