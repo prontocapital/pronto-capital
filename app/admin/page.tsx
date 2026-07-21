@@ -1,5 +1,8 @@
-import { updateLoanSettings, updateSiteCopy } from "@/app/admin/actions";
+import { updateCharges, updateLoanSettings, updateSiteCopy } from "@/app/admin/actions";
 import { AdminSidebar } from "@/app/admin/admin-sidebar";
+import { DeleteChargeButton } from "@/app/admin/delete-charge-button";
+import { NewChargeModal } from "@/app/admin/new-charge-modal";
+import { CHARGE_FREQUENCIES, getCharges, type Charge, type ChargeFrequency } from "@/lib/charges";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { getSiteCopy, type SiteCopy } from "@/lib/site-copy";
@@ -315,10 +318,15 @@ function formatPercent(value: number) {
   }).format(value)}%`;
 }
 
+function formatFrequency(value: ChargeFrequency) {
+  return `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
+}
+
 export default async function AdminPage({ searchParams }: Props) {
-  const [settings, siteCopy, params] = await Promise.all([
+  const [settings, siteCopy, charges, params] = await Promise.all([
     getLoanSettings(),
     getSiteCopy(),
+    getCharges(),
     searchParams
   ]);
   const copySections = getCopySections(siteCopy);
@@ -330,17 +338,19 @@ export default async function AdminPage({ searchParams }: Props) {
   const workspaceLinks = [
     { href: "#overview", label: "Dashboard", number: "01", active: true },
     { href: "#calculator-settings", label: "Calculator settings", number: "02" },
+    { href: "#charges", label: "Charges", number: "03" },
     ...copySections.slice(0, 4).map((section, index) => ({
       href: `#${section.id}`,
       label: section.navLabel,
-      number: String(index + 3).padStart(2, "0")
+      number: String(index + 4).padStart(2, "0")
     }))
   ];
   const governanceLinks = copySections.slice(4).map((section, index) => ({
     href: `#${section.id}`,
     label: section.navLabel,
-    number: String(index + 7).padStart(2, "0")
+    number: String(index + 8).padStart(2, "0")
   }));
+  const activeCharges = charges.filter((charge) => charge.active);
 
   return (
     <main className="admin-dashboard-shell">
@@ -379,6 +389,9 @@ export default async function AdminPage({ searchParams }: Props) {
           {params.status === "copy-success" ? (
             <div className="flash flash-success">Website copy saved.</div>
           ) : null}
+          {params.status === "charges-success" ? (
+            <div className="flash flash-success">Charges saved.</div>
+          ) : null}
           {params.status === "error" ? (
             <div className="flash flash-error">
               Check the inputs. Minimum amount must be at least {formatCurrency(MINIMUM_LOAN_AMOUNT)}.
@@ -386,6 +399,11 @@ export default async function AdminPage({ searchParams }: Props) {
           ) : null}
           {params.status === "copy-error" ? (
             <div className="flash flash-error">Check the copy fields. None can be left blank.</div>
+          ) : null}
+          {params.status === "charges-error" ? (
+            <div className="flash flash-error">
+              Check the charge rows. Each saved charge needs a name, amount, and frequency.
+            </div>
           ) : null}
 
           <section className="admin-hero" id="overview">
@@ -417,7 +435,59 @@ export default async function AdminPage({ searchParams }: Props) {
               <span>Default term</span>
               <strong>{settings.defaultTermMonths} months</strong>
             </div>
+            <div className="admin-metric-card">
+              <span>Active charges</span>
+              <strong>{activeCharges.length}</strong>
+            </div>
           </section>
+
+          <form className="admin-settings-form" action={updateCharges} id="charges">
+            <section className="admin-section-card">
+              <div className="admin-section-head">
+                <span className="trust-label">Charges</span>
+                <h2>Additional recurring costs</h2>
+                <p>
+                  Add costs such as tracking and choose whether they repeat daily, weekly, or
+                  monthly during the selected loan term.
+                </p>
+              </div>
+
+              {charges.length > 0 ? (
+                <>
+                  <div className="admin-charge-toolbar">
+                    <NewChargeModal frequencies={CHARGE_FREQUENCIES} />
+                  </div>
+
+                  <div className="admin-charge-list">
+                    <div className="admin-charge-list-head" aria-hidden="true">
+                      <span>Edit charge</span>
+                      <span>Amount</span>
+                      <span>Frequency</span>
+                      <span>Status</span>
+                      <span>Action</span>
+                    </div>
+                    {charges.map((charge) => (
+                      <ChargeEditorRow key={charge.id} charge={charge} />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="admin-charge-empty">
+                  <NewChargeModal frequencies={CHARGE_FREQUENCIES} />
+                </div>
+              )}
+            </section>
+
+            <div className="admin-save-bar">
+              <div>
+                <strong>Review charges before saving</strong>
+                <span>Active charges are included in the public calculator estimate.</span>
+              </div>
+              <button className="button" type="submit">
+                Save charges
+              </button>
+            </div>
+          </form>
 
           <form
             className="admin-copy-workspace"
@@ -558,5 +628,52 @@ function SettingsSection({
         ))}
       </div>
     </section>
+  );
+}
+
+function ChargeEditorRow({ charge }: { charge: Charge }) {
+  return (
+    <div className="admin-charge-row">
+      <input type="hidden" name="chargeId" value={charge.id} />
+      <label className="admin-field">
+        <span>Cost name</span>
+        <input
+          name="chargeName"
+          type="text"
+          defaultValue={charge.name}
+          placeholder="Tracking cost"
+        />
+      </label>
+      <label className="admin-field">
+        <span>Amount</span>
+        <input
+          name="chargeAmount"
+          type="number"
+          min={0}
+          step={1000}
+          defaultValue={charge.amount}
+        />
+      </label>
+      <label className="admin-field">
+        <span>Frequency</span>
+        <select name="chargeFrequency" defaultValue={charge.frequency}>
+          {CHARGE_FREQUENCIES.map((frequency) => (
+            <option key={frequency} value={frequency}>
+              {formatFrequency(frequency)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="admin-charge-toggle">
+        <input
+          name="chargeActive"
+          type="checkbox"
+          value={charge.id}
+          defaultChecked={charge.active}
+        />
+        <span>Active</span>
+      </label>
+      <DeleteChargeButton chargeId={charge.id} chargeName={charge.name} />
+    </div>
   );
 }

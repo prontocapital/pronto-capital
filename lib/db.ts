@@ -1,7 +1,6 @@
 import { Pool, type QueryResultRow } from "pg";
 
 declare global {
-  // eslint-disable-next-line no-var
   var __prontoPgPool: Pool | undefined;
 }
 
@@ -35,6 +34,13 @@ export function getPool() {
 export async function query<T extends QueryResultRow>(text: string, values: unknown[] = []) {
   const pool = getPool();
   return pool.query<T>(text, values);
+}
+
+export async function closePool() {
+  if (!globalThis.__prontoPgPool) return;
+
+  await globalThis.__prontoPgPool.end();
+  globalThis.__prontoPgPool = undefined;
 }
 
 export function isTransientDatabaseError(error: unknown) {

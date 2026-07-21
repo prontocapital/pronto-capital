@@ -1,10 +1,10 @@
 import dotenv from "dotenv";
 import path from "node:path";
 import bcrypt from "bcryptjs";
-import { query } from "../lib/db";
+import { closePool, query } from "../lib/db";
 
+dotenv.config({ path: path.join(process.cwd(), ".env") });
 dotenv.config({ path: path.join(process.cwd(), ".env.local"), override: true });
-dotenv.config({ path: path.join(process.cwd(), ".env"), override: true });
 
 async function setPassword() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -38,11 +38,12 @@ async function setPassword() {
 
 setPassword()
   .then(() => {
-    // eslint-disable-next-line no-console
     console.log("Admin password updated.");
   })
   .catch((error) => {
-    // eslint-disable-next-line no-console
     console.error(error);
     process.exitCode = 1;
+  })
+  .finally(async () => {
+    await closePool();
   });

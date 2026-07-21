@@ -1,14 +1,14 @@
 import dotenv from "dotenv";
 import path from "node:path";
 import bcrypt from "bcryptjs";
-import { query } from "../lib/db";
+import { closePool, query } from "../lib/db";
 import { loanProducts } from "./content-seeds/loan-products";
 import { faqItems } from "./content-seeds/faqs";
 import { blogPosts } from "./content-seeds/blog-posts";
 import { galleryImages } from "./content-seeds/gallery-images";
 
+dotenv.config({ path: path.join(process.cwd(), ".env") });
 dotenv.config({ path: path.join(process.cwd(), ".env.local"), override: true });
-dotenv.config({ path: path.join(process.cwd(), ".env"), override: true });
 
 type LoanSettingsSeed = {
   monthlyInterestRate: number;
@@ -126,6 +126,18 @@ async function migrate() {
     )
   `);
 
+  await query(`
+    create table if not exists public.charges (
+      id serial primary key,
+      name text not null,
+      amount double precision not null check (amount >= 0),
+      frequency text not null check (frequency in ('daily', 'weekly', 'monthly')),
+      active boolean not null default true,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )
+  `);
+
   await query(
     "alter table public.loan_settings add column if not exists administration_fee_rate double precision not null default 2"
   );
@@ -226,15 +238,27 @@ async function migrate() {
       [key, JSON.stringify(payload), siteCopyUpdatedAt]
     );
   }
+
+  const charges = await query<{ count: string }>(
+    "select count(*)::text as count from public.charges"
+  );
+  if (Number(charges.rows[0]?.count ?? 0) === 0) {
+    await query(
+      `insert into public.charges (name, amount, frequency, active, updated_at)
+       values ($1, $2, $3, true, $4)`,
+      ["Tracking cost", 0, "monthly", siteCopyUpdatedAt]
+    );
+  }
 }
 
 migrate()
   .then(() => {
-    // eslint-disable-next-line no-console
     console.log("DB migrations complete.");
   })
   .catch((error) => {
-    // eslint-disable-next-line no-console
     console.error(error);
     process.exitCode = 1;
+  })
+  .finally(async () => {
+    await closePool();
   });

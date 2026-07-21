@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { Charge } from "@/lib/charges";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import type { LoanSettings } from "@/lib/loan-settings";
 import type { LoanProduct } from "@/lib/website-content";
@@ -8,6 +9,7 @@ import type { LoanProduct } from "@/lib/website-content";
 type Props = {
   settings: LoanSettings;
   products: LoanProduct[];
+  charges: Charge[];
   helperCopy?: string;
 };
 
@@ -19,7 +21,24 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
-function calculateSimpleEstimate(amount: number, termMonths: number, settings: LoanSettings) {
+function calculateChargeTotal(charge: Pick<Charge, "amount" | "frequency">, termMonths: number) {
+  if (charge.frequency === "daily") {
+    return charge.amount * termMonths * 30;
+  }
+
+  if (charge.frequency === "weekly") {
+    return charge.amount * Math.ceil((termMonths * 52) / 12);
+  }
+
+  return charge.amount * termMonths;
+}
+
+function calculateSimpleEstimate(
+  amount: number,
+  termMonths: number,
+  settings: LoanSettings,
+  charges: Charge[]
+) {
   const monthlyInterestRate = settings.monthlyInterestRate / 100;
   const processingFee = amount * (settings.processingFeeRate / 100);
   const legalFee = amount * (settings.legalFeeRate / 100);
@@ -27,8 +46,17 @@ function calculateSimpleEstimate(amount: number, termMonths: number, settings: L
   const administrationFee = amount * (settings.administrationFeeRate / 100);
   const monitoringFee = amount * (settings.monitoringFeeRate / 100);
   const fixedUpfront = settings.securityRegistrationFee + settings.stampDutyFee;
+  const recurringCharges = charges
+    .filter((charge) => charge.active)
+    .reduce((total, charge) => total + calculateChargeTotal(charge, termMonths), 0);
   const totalUpfront =
-    processingFee + legalFee + insuranceFee + administrationFee + monitoringFee + fixedUpfront;
+    processingFee +
+    legalFee +
+    insuranceFee +
+    administrationFee +
+    monitoringFee +
+    fixedUpfront +
+    recurringCharges;
   const netCash = Math.max(0, amount - totalUpfront);
   const totalInterest = amount * monthlyInterestRate * termMonths;
   const monthlyPayment = (amount + totalInterest) / termMonths;
@@ -36,6 +64,7 @@ function calculateSimpleEstimate(amount: number, termMonths: number, settings: L
 
   return {
     totalUpfront,
+    recurringCharges,
     netCash,
     totalInterest,
     monthlyPayment,
@@ -43,7 +72,7 @@ function calculateSimpleEstimate(amount: number, termMonths: number, settings: L
   };
 }
 
-export function LoanCalculator({ settings, products, helperCopy }: Props) {
+export function LoanCalculator({ settings, products, charges, helperCopy }: Props) {
   const [selectedPurposeId, setSelectedPurposeId] = useState(products[0].id);
   const [amount, setAmount] = useState(8_000_000);
   const [termMonths, setTermMonths] = useState(settings.defaultTermMonths);
@@ -74,8 +103,8 @@ export function LoanCalculator({ settings, products, helperCopy }: Props) {
   }, [amountMin, selectedPurpose, settings]);
 
   const estimate = useMemo(
-    () => calculateSimpleEstimate(amount, termMonths, settings),
-    [amount, settings, termMonths]
+    () => calculateSimpleEstimate(amount, termMonths, settings, charges),
+    [amount, charges, settings, termMonths]
   );
 
   const amountMax = Math.min(settings.maximumAmount, selectedPurpose.maxAmount);
@@ -181,6 +210,10 @@ export function LoanCalculator({ settings, products, helperCopy }: Props) {
         <div className="result-item">
           <span className="result-label">Estimated upfront charges</span>
           <strong>{formatCurrency(estimate.totalUpfront)}</strong>
+        </div>
+        <div className="result-item">
+          <span className="result-label">Recurring charges in estimate</span>
+          <strong>{formatCurrency(estimate.recurringCharges)}</strong>
         </div>
         <div className="result-item">
           <span className="result-label">Estimated total repayment</span>

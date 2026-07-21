@@ -5,6 +5,7 @@ import { ProductCarousel } from "@/components/product-carousel";
 import { ProductIcon } from "@/components/product-icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getCharges } from "@/lib/charges";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { getSiteCopy } from "@/lib/site-copy";
 import { getLoanProducts } from "@/lib/website-content";
@@ -160,10 +161,11 @@ const contactItems = [
 ] as const;
 
 export default async function HomePage() {
-  const [settings, copy, loanProducts] = await Promise.all([
+  const [settings, copy, loanProducts, charges] = await Promise.all([
     getLoanSettings(),
     getSiteCopy(),
-    getLoanProducts()
+    getLoanProducts(),
+    getCharges()
   ]);
 
   return (
@@ -346,6 +348,7 @@ export default async function HomePage() {
             <LoanCalculator
               settings={settings}
               products={loanProducts}
+              charges={charges}
               helperCopy={copy.calculatorHelperCopy}
             />
           </div>
