@@ -901,12 +901,46 @@ input[type="range"] {
   padding-top: 1rem;
 }
 
+.fee-breakdown-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+
+.fee-breakdown-head strong {
+  color: var(--primary-strong);
+}
+
+.fee-breakdown-list {
+  display: grid;
+}
+
 .fee-row {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+  align-items: start;
   padding: 0.5rem 0;
   border-bottom: 1px solid rgba(3, 55, 141, 0.08);
+}
+
+.fee-row span {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--ink);
+}
+
+.fee-row small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.fee-row strong {
+  white-space: nowrap;
 }
 
 .product-grid > *,

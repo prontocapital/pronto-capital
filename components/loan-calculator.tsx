@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  calculateActiveChargeBreakdown,
+  describeChargeFrequency,
+  type ChargeBreakdownItem
+} from "@/lib/charge-calculations";
 import type { Charge } from "@/lib/charges";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import type { LoanSettings } from "@/lib/loan-settings";
@@ -21,18 +26,6 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
-function calculateChargeTotal(charge: Pick<Charge, "amount" | "frequency">, termMonths: number) {
-  if (charge.frequency === "daily") {
-    return charge.amount * termMonths * 30;
-  }
-
-  if (charge.frequency === "weekly") {
-    return charge.amount * Math.ceil((termMonths * 52) / 12);
-  }
-
-  return charge.amount * termMonths;
-}
-
 function calculateSimpleEstimate(
   amount: number,
   termMonths: number,
@@ -40,23 +33,19 @@ function calculateSimpleEstimate(
   charges: Charge[]
 ) {
   const monthlyInterestRate = settings.monthlyInterestRate / 100;
-  const processingFee = amount * (settings.processingFeeRate / 100);
-  const legalFee = amount * (settings.legalFeeRate / 100);
-  const insuranceFee = amount * (settings.insuranceFeeRate / 100);
-  const administrationFee = amount * (settings.administrationFeeRate / 100);
-  const monitoringFee = amount * (settings.monitoringFeeRate / 100);
-  const fixedUpfront = settings.securityRegistrationFee + settings.stampDutyFee;
-  const recurringCharges = charges
-    .filter((charge) => charge.active)
-    .reduce((total, charge) => total + calculateChargeTotal(charge, termMonths), 0);
-  const totalUpfront =
-    processingFee +
-    legalFee +
-    insuranceFee +
-    administrationFee +
-    monitoringFee +
-    fixedUpfront +
-    recurringCharges;
+  const standardCharges = [
+    { name: "Processing fee", total: amount * (settings.processingFeeRate / 100) },
+    { name: "Legal fee", total: amount * (settings.legalFeeRate / 100) },
+    { name: "Insurance fee", total: amount * (settings.insuranceFeeRate / 100) },
+    { name: "Administration fee", total: amount * (settings.administrationFeeRate / 100) },
+    { name: "Monitoring fee", total: amount * (settings.monitoringFeeRate / 100) },
+    { name: "Security registration", total: settings.securityRegistrationFee },
+    { name: "Stamp duty", total: settings.stampDutyFee }
+  ].filter((charge) => charge.total > 0);
+  const adminCharges = calculateActiveChargeBreakdown(charges, termMonths);
+  const standardChargesTotal = standardCharges.reduce((total, charge) => total + charge.total, 0);
+  const adminChargesTotal = adminCharges.reduce((total, charge) => total + charge.total, 0);
+  const totalUpfront = standardChargesTotal + adminChargesTotal;
   const netCash = Math.max(0, amount - totalUpfront);
   const totalInterest = amount * monthlyInterestRate * termMonths;
   const monthlyPayment = (amount + totalInterest) / termMonths;
@@ -64,7 +53,10 @@ function calculateSimpleEstimate(
 
   return {
     totalUpfront,
-    recurringCharges,
+    standardCharges,
+    standardChargesTotal,
+    adminCharges,
+    adminChargesTotal,
     netCash,
     totalInterest,
     monthlyPayment,
@@ -108,6 +100,7 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
   );
 
   const amountMax = Math.min(settings.maximumAmount, selectedPurpose.maxAmount);
+  const hasAdminCharges = estimate.adminCharges.length > 0;
 
   return (
     <div className="panel calculator-panel">
@@ -193,7 +186,7 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
 
       <div className="result-grid result-grid-major">
         <div className="result-item">
-          <span className="result-label">Estimated cash you may receive</span>
+          <span className="result-label">Estimated final cash disbursed</span>
           <strong className="result-value">{formatCurrency(estimate.netCash)}</strong>
         </div>
         <div className="result-item">
@@ -208,12 +201,12 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
           <strong>{formatCurrency(amount)}</strong>
         </div>
         <div className="result-item">
-          <span className="result-label">Estimated upfront charges</span>
+          <span className="result-label">Total charges deducted</span>
           <strong>{formatCurrency(estimate.totalUpfront)}</strong>
         </div>
         <div className="result-item">
-          <span className="result-label">Recurring charges in estimate</span>
-          <strong>{formatCurrency(estimate.recurringCharges)}</strong>
+          <span className="result-label">Admin-created charges</span>
+          <strong>{formatCurrency(estimate.adminChargesTotal)}</strong>
         </div>
         <div className="result-item">
           <span className="result-label">Estimated total repayment</span>
@@ -225,9 +218,49 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
         </div>
       </div>
 
+      <div className="fee-breakdown">
+        <div className="fee-breakdown-head">
+          <span className="result-label">Charges deducted before disbursement</span>
+          <strong>
+            {formatCurrency(amount)} - {formatCurrency(estimate.totalUpfront)} ={" "}
+            {formatCurrency(estimate.netCash)}
+          </strong>
+        </div>
+
+        <div className="fee-breakdown-list">
+          {estimate.standardCharges.map((charge) => (
+            <div className="fee-row" key={charge.name}>
+              <span>{charge.name}</span>
+              <strong>{formatCurrency(charge.total)}</strong>
+            </div>
+          ))}
+
+          {hasAdminCharges ? (
+            estimate.adminCharges.map((charge: ChargeBreakdownItem) => (
+              <div className="fee-row" key={charge.id}>
+                <span>
+                  {charge.name}
+                  <small>
+                    {formatCurrency(charge.amount)} {describeChargeFrequency(charge.frequency)}
+                    {termMonths > 1 ? ` over ${termMonths} months` : ""}
+                  </small>
+                </span>
+                <strong>{formatCurrency(charge.total)}</strong>
+              </div>
+            ))
+          ) : (
+            <div className="fee-row">
+              <span>No active admin-created charges</span>
+              <strong>{formatCurrency(0)}</strong>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className="soft-note">
-        <strong>Good to know:</strong> most products are secured by a motor vehicle logbook, and
-        final approval depends on review, affordability, valuation, and documentation.
+        <strong>Good to know:</strong> the cash shown is the requested amount less the listed
+        charges. Final approval still depends on review, affordability, valuation, and
+        documentation.
       </div>
     </div>
   );

@@ -1,4 +1,11 @@
 import { canUseDatabaseReadFallback, getPool, query } from "@/lib/db";
+export {
+  calculateActiveChargeBreakdown,
+  calculateChargesTotal,
+  calculateChargeTotal,
+  describeChargeFrequency,
+  type ChargeBreakdownItem
+} from "@/lib/charge-calculations";
 
 export const CHARGE_FREQUENCIES = ["daily", "weekly", "monthly"] as const;
 
@@ -101,22 +108,4 @@ export async function saveCharges(charges: Array<Omit<Charge, "updatedAt">>) {
   } finally {
     client.release();
   }
-}
-
-export function calculateChargeTotal(charge: Pick<Charge, "amount" | "frequency">, termMonths: number) {
-  if (charge.frequency === "daily") {
-    return charge.amount * termMonths * 30;
-  }
-
-  if (charge.frequency === "weekly") {
-    return charge.amount * Math.ceil((termMonths * 52) / 12);
-  }
-
-  return charge.amount * termMonths;
-}
-
-export function calculateChargesTotal(charges: Charge[], termMonths: number) {
-  return charges
-    .filter((charge) => charge.active)
-    .reduce((total, charge) => total + calculateChargeTotal(charge, termMonths), 0);
 }

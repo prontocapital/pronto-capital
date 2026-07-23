@@ -1,3 +1,5 @@
+import { calculateActiveChargeBreakdown, type ChargeBreakdownItem } from "@/lib/charge-calculations";
+import type { Charge } from "@/lib/charges";
 import type { LoanSettings } from "@/lib/loan-settings";
 
 export const SEGMENT_POLICIES = {
@@ -65,6 +67,8 @@ export type LoanCalculationResult = {
   totalInterest: number;
   administrationFee: number;
   monitoringFee: number;
+  adminCreatedCharges: ChargeBreakdownItem[];
+  adminCreatedChargesTotal: number;
   legalFee: number;
   insuranceFee: number;
   processingFee: number;
@@ -123,7 +127,8 @@ function getPricingTier(riskScore: number) {
 
 export function calculateLoan(
   input: LoanCalculationInput,
-  settings: LoanSettings
+  settings: LoanSettings,
+  charges: Charge[] = []
 ): LoanCalculationResult {
   const policy = SEGMENT_POLICIES[input.customerSegment];
   const monthlyInterestRate = settings.monthlyInterestRate / 100;
@@ -169,6 +174,9 @@ export function calculateLoan(
   const securityRegistrationFee = settings.securityRegistrationFee;
   const stampDutyFee = settings.stampDutyFee;
   const decaveatingFee = settings.decaveatingFee;
+  const adminCreatedCharges = calculateActiveChargeBreakdown(charges, input.termMonths);
+  const adminCreatedChargesTotal = adminCreatedCharges
+    .reduce((total, charge) => total + charge.total, 0);
   const totalUpfrontDeductions =
     processingFee +
     legalFee +
@@ -176,7 +184,8 @@ export function calculateLoan(
     administrationFee +
     monitoringFee +
     securityRegistrationFee +
-    stampDutyFee;
+    stampDutyFee +
+    adminCreatedChargesTotal;
   const netDisbursableAmount = Math.max(0, grossApprovalAmount - totalUpfrontDeductions);
 
   const amortizedMonthlyRepayment =
@@ -220,6 +229,8 @@ export function calculateLoan(
     totalInterest,
     administrationFee,
     monitoringFee,
+    adminCreatedCharges,
+    adminCreatedChargesTotal,
     legalFee,
     insuranceFee,
     processingFee,
