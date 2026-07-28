@@ -1,4 +1,8 @@
-import { calculateActiveChargeBreakdown, type ChargeBreakdownItem } from "@/lib/charge-calculations";
+import {
+  calculateActiveChargeBreakdown,
+  calculateMonthlyChargeAmount,
+  type ChargeBreakdownItem
+} from "@/lib/charge-calculations";
 import type { Charge } from "@/lib/charges";
 import type { LoanSettings } from "@/lib/loan-settings";
 
@@ -69,13 +73,16 @@ export type LoanCalculationResult = {
   monitoringFee: number;
   adminCreatedCharges: ChargeBreakdownItem[];
   adminCreatedChargesTotal: number;
+  adminCreatedChargesMonthlyTotal: number;
   legalFee: number;
   insuranceFee: number;
   processingFee: number;
   securityRegistrationFee: number;
   stampDutyFee: number;
   decaveatingFee: number;
+  monthlyRecurringFees: number;
   monthlyInstallment: number;
+  monthlyInstallmentWithRecurringFees: number;
   repaymentTotalBeforeClosure: number;
   dsrLimit: number;
   dsrAfterProposedLoan: number;
@@ -177,16 +184,17 @@ export function calculateLoan(
   const adminCreatedCharges = calculateActiveChargeBreakdown(charges, input.termMonths);
   const adminCreatedChargesTotal = adminCreatedCharges
     .reduce((total, charge) => total + charge.total, 0);
+  const adminCreatedChargesMonthlyTotal = adminCreatedCharges
+    .reduce((total, charge) => total + calculateMonthlyChargeAmount(charge), 0);
   const totalUpfrontDeductions =
     processingFee +
     legalFee +
     insuranceFee +
-    administrationFee +
-    monitoringFee +
     securityRegistrationFee +
-    stampDutyFee +
-    adminCreatedChargesTotal;
+    stampDutyFee;
   const netDisbursableAmount = Math.max(0, grossApprovalAmount - totalUpfrontDeductions);
+  const monthlyRecurringFees =
+    administrationFee + monitoringFee + adminCreatedChargesMonthlyTotal;
 
   const amortizedMonthlyRepayment =
     grossApprovalAmount <= 0 ? 0 : pmt(monthlyInterestRate, input.termMonths, grossApprovalAmount);
@@ -194,14 +202,17 @@ export function calculateLoan(
     amortizedMonthlyRepayment,
     1_000
   );
+  const monthlyInstallmentWithRecurringFees = monthlyInstallment + monthlyRecurringFees;
   const totalInterest = Math.max(
     0,
     amortizedMonthlyRepayment * input.termMonths - grossApprovalAmount
   );
-  const repaymentTotalBeforeClosure = monthlyInstallment * input.termMonths + totalUpfrontDeductions;
+  const repaymentTotalBeforeClosure =
+    monthlyInstallmentWithRecurringFees * input.termMonths + totalUpfrontDeductions;
   const dsrAfterProposedLoan =
     input.verifiedNetMonthlyIncome > 0
-      ? (input.existingMonthlyDebt + monthlyInstallment) / input.verifiedNetMonthlyIncome
+      ? (input.existingMonthlyDebt + monthlyInstallmentWithRecurringFees) /
+        input.verifiedNetMonthlyIncome
       : 0;
 
   let decision = "Indicative pass subject to verification";
@@ -231,13 +242,16 @@ export function calculateLoan(
     monitoringFee,
     adminCreatedCharges,
     adminCreatedChargesTotal,
+    adminCreatedChargesMonthlyTotal,
     legalFee,
     insuranceFee,
     processingFee,
     securityRegistrationFee,
     stampDutyFee,
     decaveatingFee,
+    monthlyRecurringFees,
     monthlyInstallment,
+    monthlyInstallmentWithRecurringFees,
     repaymentTotalBeforeClosure,
     dsrLimit: policy.dsrLimit,
     dsrAfterProposedLoan,

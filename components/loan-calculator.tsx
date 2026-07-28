@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   calculateActiveChargeBreakdown,
+  calculateMonthlyChargeAmount,
   describeChargeFrequency,
   type ChargeBreakdownItem
 } from "@/lib/charge-calculations";
@@ -37,29 +38,40 @@ function calculateSimpleEstimate(
     { name: "Processing fee", total: amount * (settings.processingFeeRate / 100) },
     { name: "Legal fee", total: amount * (settings.legalFeeRate / 100) },
     { name: "Insurance fee", total: amount * (settings.insuranceFeeRate / 100) },
-    { name: "Administration fee", total: amount * (settings.administrationFeeRate / 100) },
-    { name: "Monitoring fee", total: amount * (settings.monitoringFeeRate / 100) },
     { name: "Security registration", total: settings.securityRegistrationFee },
     { name: "Stamp duty", total: settings.stampDutyFee }
   ].filter((charge) => charge.total > 0);
+  const monthlyRecurringCharges = [
+    { name: "Administration fee", total: amount * (settings.administrationFeeRate / 100) },
+    { name: "Tracking / monitoring fee", total: amount * (settings.monitoringFeeRate / 100) }
+  ].filter((charge) => charge.total > 0);
   const adminCharges = calculateActiveChargeBreakdown(charges, termMonths);
+  const adminChargesMonthlyTotal = adminCharges.reduce(
+    (total, charge) => total + calculateMonthlyChargeAmount(charge),
+    0
+  );
   const standardChargesTotal = standardCharges.reduce((total, charge) => total + charge.total, 0);
-  const adminChargesTotal = adminCharges.reduce((total, charge) => total + charge.total, 0);
-  const totalUpfront = standardChargesTotal + adminChargesTotal;
+  const monthlyRecurringChargesTotal = monthlyRecurringCharges.reduce(
+    (total, charge) => total + charge.total,
+    0
+  );
+  const totalMonthlyFees = monthlyRecurringChargesTotal + adminChargesMonthlyTotal;
+  const totalUpfront = standardChargesTotal;
   const netCash = Math.max(0, amount - totalUpfront);
   const totalInterest = amount * monthlyInterestRate * termMonths;
   const monthlyPayment = (amount + totalInterest) / termMonths;
-  const totalRepayment = monthlyPayment * termMonths;
+  const monthlyPaymentWithFees = monthlyPayment + totalMonthlyFees;
+  const totalRepayment = monthlyPaymentWithFees * termMonths;
 
   return {
     totalUpfront,
     standardCharges,
-    standardChargesTotal,
+    monthlyRecurringCharges,
     adminCharges,
-    adminChargesTotal,
+    totalMonthlyFees,
     netCash,
-    totalInterest,
     monthlyPayment,
+    monthlyPaymentWithFees,
     totalRepayment
   };
 }
@@ -191,7 +203,7 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
         </div>
         <div className="result-item">
           <span className="result-label">Estimated monthly repayment</span>
-          <strong className="result-value">{formatCurrency(estimate.monthlyPayment)}</strong>
+          <strong className="result-value">{formatCurrency(estimate.monthlyPaymentWithFees)}</strong>
         </div>
       </div>
 
@@ -205,8 +217,8 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
           <strong>{formatCurrency(estimate.totalUpfront)}</strong>
         </div>
         <div className="result-item">
-          <span className="result-label">Admin-created charges</span>
-          <strong>{formatCurrency(estimate.adminChargesTotal)}</strong>
+          <span className="result-label">Monthly recurring fees</span>
+          <strong>{formatCurrency(estimate.totalMonthlyFees)}</strong>
         </div>
         <div className="result-item">
           <span className="result-label">Estimated total repayment</span>
@@ -234,6 +246,22 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
               <strong>{formatCurrency(charge.total)}</strong>
             </div>
           ))}
+        </div>
+      </div>
+
+      <div className="fee-breakdown">
+        <div className="fee-breakdown-head">
+          <span className="result-label">Monthly recurring fees</span>
+          <strong>{formatCurrency(estimate.totalMonthlyFees)} monthly</strong>
+        </div>
+
+        <div className="fee-breakdown-list">
+          {estimate.monthlyRecurringCharges.map((charge) => (
+            <div className="fee-row" key={charge.name}>
+              <span>{charge.name}</span>
+              <strong>{formatCurrency(charge.total)} / month</strong>
+            </div>
+          ))}
 
           {hasAdminCharges ? (
             estimate.adminCharges.map((charge: ChargeBreakdownItem) => (
@@ -242,25 +270,24 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
                   {charge.name}
                   <small>
                     {formatCurrency(charge.amount)} {describeChargeFrequency(charge.frequency)}
-                    {termMonths > 1 ? ` over ${termMonths} months` : ""}
                   </small>
                 </span>
-                <strong>{formatCurrency(charge.total)}</strong>
+                <strong>{formatCurrency(calculateMonthlyChargeAmount(charge))} / month</strong>
               </div>
             ))
           ) : (
             <div className="fee-row">
-              <span>No active admin-created charges</span>
-              <strong>{formatCurrency(0)}</strong>
+              <span>No active tracking fees</span>
+              <strong>{formatCurrency(0)} / month</strong>
             </div>
           )}
         </div>
       </div>
 
       <div className="soft-note">
-        <strong>Good to know:</strong> the cash shown is the requested amount less the listed
-        charges. Final approval still depends on review, affordability, valuation, and
-        documentation.
+        <strong>Good to know:</strong> the cash shown is the requested amount less upfront
+        deductions only. Administration and tracking fees are monthly recurring fees shown above.
+        Final approval still depends on review, affordability, valuation, and documentation.
       </div>
     </div>
   );

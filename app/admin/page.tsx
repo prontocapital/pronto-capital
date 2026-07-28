@@ -87,14 +87,14 @@ const operationalFields: SettingField[] = [
   {
     name: "administrationFeeRate",
     label: "Administration fee",
-    helper: "Percentage of the gross amount applied, deducted upfront.",
+    helper: "Monthly recurring percentage of the gross amount applied.",
     step: "0.01",
     min: 0
   },
   {
     name: "monitoringFeeRate",
     label: "Monitoring fee",
-    helper: "Percentage of the gross amount applied, deducted upfront.",
+    helper: "Monthly recurring percentage of the gross amount applied for tracking or monitoring.",
     step: "0.01",
     min: 0
   },
