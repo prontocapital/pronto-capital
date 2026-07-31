@@ -93,15 +93,18 @@ export default async function AboutPage() {
               <h2 className="section-title">Finance should create confidence, opportunity, and forward movement.</h2>
               <div className="ceo-quote">
                 <p>
-                  At Pronto Capital, we understand that every financing request carries a personal
-                  story: a family need, a business ambition, or an opportunity that cannot wait.
-                  That is why we are committed to making access to finance swift, transparent, and
-                  respectful.
+                  At Pronto Capital, we believe that money should be a bridge between you and your
+                  dream, not an obstacle. We understand that every financing request carries a
+                  personal story: a family need, an emergency, a business ambition, or an
+                  opportunity that cannot wait. That is why we are committed to making access to
+                  finance quick, transparent, and respectful.
                 </p>
                 <p>
-                  Our promise is to listen carefully, communicate clearly, and serve with
-                  excellence. We want every client to feel informed and supported as they take
-                  their next step toward growth.
+                  Our promise is to listen carefully, understand our customers, and serve with
+                  excellence with no hidden costs in small print.
+                  <br />
+                  We believe with the right support, our customers can safely take their next step toward growth. Step into
+                  our office today for some business advisory alongside your loan.
                 </p>
               </div>
               <div className="ceo-signature">
