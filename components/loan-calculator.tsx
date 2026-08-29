@@ -232,25 +232,6 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
 
       <div className="fee-breakdown">
         <div className="fee-breakdown-head">
-          <span className="result-label">Charges deducted before disbursement</span>
-          <strong>
-            {formatCurrency(amount)} - {formatCurrency(estimate.totalUpfront)} ={" "}
-            {formatCurrency(estimate.netCash)}
-          </strong>
-        </div>
-
-        <div className="fee-breakdown-list">
-          {estimate.standardCharges.map((charge) => (
-            <div className="fee-row" key={charge.name}>
-              <span>{charge.name}</span>
-              <strong>{formatCurrency(charge.total)}</strong>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="fee-breakdown">
-        <div className="fee-breakdown-head">
           <span className="result-label">Monthly recurring fees</span>
           <strong>{formatCurrency(estimate.totalMonthlyFees)} monthly</strong>
         </div>
