@@ -1,8 +1,6 @@
 import { canUseDatabaseReadFallback, getPool, query } from "@/lib/db";
 export {
   calculateActiveChargeBreakdown,
-  calculateMonthlyChargesTotal,
-  calculateChargesTotal,
   calculateChargeTotal,
   calculateMonthlyChargeAmount,
   describeChargeFrequency,

@@ -56,13 +56,3 @@ export function calculateActiveChargeBreakdown(charges: Charge[], termMonths: nu
     }));
 }
 
-export function calculateChargesTotal(charges: Charge[], termMonths: number) {
-  return calculateActiveChargeBreakdown(charges, termMonths)
-    .reduce((total, charge) => total + charge.total, 0);
-}
-
-export function calculateMonthlyChargesTotal(charges: Charge[]) {
-  return charges
-    .filter((charge) => charge.active)
-    .reduce((total, charge) => total + calculateMonthlyChargeAmount(charge), 0);
-}

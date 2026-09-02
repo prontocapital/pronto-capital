@@ -80,20 +80,33 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
   const [selectedPurposeId, setSelectedPurposeId] = useState(products[0].id);
   const [amount, setAmount] = useState(8_000_000);
   const [termMonths, setTermMonths] = useState(settings.defaultTermMonths);
+  const [isEditingAmount, setIsEditingAmount] = useState(false);
+  const [amountText, setAmountText] = useState(() => String(8_000_000));
 
   const selectedPurpose =
     products.find((product) => product.id === selectedPurposeId) ?? products[0];
   const amountMin = Math.max(settings.minimumAmount, MINIMUM_LOAN_AMOUNT);
+  const amountMax = Math.min(settings.maximumAmount, selectedPurpose.maxAmount);
+
+  function startEditingAmount() {
+    setAmountText(String(amount));
+    setIsEditingAmount(true);
+  }
 
   function updateAmountFromInput(value: string) {
     const digitsOnly = value.replace(/[^\d]/g, "");
+    setAmountText(digitsOnly);
+
     const parsed = Number(digitsOnly || 0);
 
-    if (Number.isNaN(parsed)) {
-      return;
+    if (!Number.isNaN(parsed)) {
+      setAmount(parsed);
     }
+  }
 
-    setAmount(Math.min(Math.max(parsed, amountMin), amountMax));
+  function finishEditingAmount() {
+    setAmount((current) => Math.min(Math.max(current, amountMin), amountMax));
+    setIsEditingAmount(false);
   }
 
   useEffect(() => {
@@ -111,7 +124,6 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
     [amount, charges, settings, termMonths]
   );
 
-  const amountMax = Math.min(settings.maximumAmount, selectedPurpose.maxAmount);
   const hasAdminCharges = estimate.adminCharges.length > 0;
 
   return (
@@ -160,8 +172,10 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
             <input
               type="text"
               inputMode="numeric"
-              value={formatCurrency(amount)}
+              value={isEditingAmount ? amountText : formatCurrency(amount)}
+              onFocus={startEditingAmount}
               onChange={(event) => updateAmountFromInput(event.target.value)}
+              onBlur={finishEditingAmount}
               aria-label="Loan amount"
             />
             <div className="input-hint">Up to {formatCurrency(amountMax)} for this option</div>
