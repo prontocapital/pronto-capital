@@ -528,7 +528,6 @@ textarea:focus-visible {
 
 .hero-image-fallback {
   z-index: 0;
-  display: none;
 }
 
 .hero-image-note {
@@ -1674,6 +1673,7 @@ input[type="range"] {
 
 .blog-card-media {
   display: block;
+  position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: linear-gradient(135deg, rgba(3, 55, 141, 0.08), rgba(41, 162, 71, 0.08));
@@ -1756,7 +1756,9 @@ input[type="range"] {
 }
 
 .blog-detail-image {
+  position: relative;
   overflow: hidden;
+  aspect-ratio: 16 / 9;
   border-radius: 28px;
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -1774,6 +1776,16 @@ input[type="range"] {
   color: var(--muted);
   font-size: 1.03rem;
   line-height: 1.9;
+}
+
+.blog-next-steps {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.blog-next-steps .hero-actions {
+  margin-top: 0.25rem;
 }
 
 .gallery-grid {
@@ -2008,6 +2020,22 @@ input[type="range"] {
 
 .breadcrumbs [aria-current="page"] {
   color: var(--muted);
+}
+
+.breadcrumbs-light {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.breadcrumbs-light a {
+  color: #fff;
+}
+
+.breadcrumbs-light a:hover {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.breadcrumbs-light [aria-current="page"] {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .product-detail-nav-footer {
@@ -2524,6 +2552,11 @@ input[type="range"] {
 
 .footer-schedule {
   line-height: 1.6;
+}
+
+.footer-detail-note {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 0.82em;
 }
 
 .login-shell {

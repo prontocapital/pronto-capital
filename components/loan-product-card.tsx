@@ -2,6 +2,7 @@ import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import type { LoanProduct } from "@/lib/website-content";
 import { ProductIcon } from "@/components/product-icons";
+import Image from "next/image";
 import Link from "next/link";
 
 type Props = {
@@ -43,10 +44,11 @@ export function LoanProductCard({ product }: Props) {
           className="product-flyer-media"
           aria-label={`${product.name} product flyer`}
         >
-          <img
+          <Image
             src={product.flyerImage}
             alt={product.flyerAlt}
-            loading="lazy"
+            fill
+            sizes="(max-width: 980px) 45vw, 460px"
           />
         </div>
       </Link>
@@ -97,7 +99,7 @@ export function LoanProductCard({ product }: Props) {
 
         <div className="product-flyer-actions">
           <Link className="button-ghost" href={`/products/${product.id}`}>
-            View details
+            View {product.name} details
           </Link>
           <EnquiryModalTrigger
             label="Apply now"

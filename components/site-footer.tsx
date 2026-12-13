@@ -1,9 +1,16 @@
+import Link from "next/link";
+import {
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_TEL,
+  OFFICE_HOURS_DISPLAY
+} from "@/lib/contact";
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
-          <a className="brand-lockup brand-link footer-brand" href="/">
+          <Link className="brand-lockup brand-link footer-brand" href="/">
             <span className="brand-mark" aria-hidden="true">
               <span className="brand-mark-loop brand-mark-loop-blue" />
               <span className="brand-mark-loop brand-mark-loop-green" />
@@ -12,7 +19,7 @@ export function SiteFooter() {
               <strong>PRONTO</strong>
               <span>CAPITAL</span>
             </span>
-          </a>
+          </Link>
           <p className="footer-copy">
             Short-term lending support for personal and business needs, with clear estimates and
             professional review.
@@ -22,14 +29,15 @@ export function SiteFooter() {
         <div>
           <h3 className="footer-title">Explore</h3>
           <div className="footer-links">
-            <a href="/about">About</a>
-            <a href="/products">Products</a>
-            <a href="/#calculator">Loan Calculator</a>
-            <a href="/faq">FAQ</a>
-            <a href="/blog">Blog</a>
-            <a href="/contact">Contact</a>
-            <a href="/terms">Terms</a>
-            <a href="/privacy">Privacy</a>
+            <Link href="/about">About Pronto Capital</Link>
+            <Link href="/products">Loan products</Link>
+            <Link href="/#calculator">Loan calculator</Link>
+            <Link href="/faq">Loan FAQs</Link>
+            <Link href="/blog">Borrowing guides</Link>
+            <Link href="/gallery">Gallery</Link>
+            <Link href="/contact">Contact us</Link>
+            <Link href="/terms">Terms and conditions</Link>
+            <Link href="/privacy">Privacy policy</Link>
           </div>
         </div>
 
@@ -37,7 +45,10 @@ export function SiteFooter() {
           <h3 className="footer-title">Contact</h3>
           <div className="footer-links">
             <a href="mailto:info@prontocapital.ug">info@prontocapital.ug</a>
-            <a href="tel:+256761749762">+256 761 749 762</a>
+            <a href={`tel:${CONTACT_PHONE_TEL}`}>
+              {CONTACT_PHONE_DISPLAY}
+              <span className="footer-detail-note"> (calls only)</span>
+            </a>
             <span>Block B, 3rd Floor, Forest Mall, Lugogo Bypass, Kampala</span>
           </div>
         </div>
@@ -45,9 +56,9 @@ export function SiteFooter() {
         <div>
           <h3 className="footer-title">Working Hours</h3>
           <div className="footer-links footer-schedule">
-            <span>Monday to Friday: 8:30am to 5:00pm</span>
-            <span>Saturday: Closed</span>
-            <span>Sunday: 9:00am to 12:00pm</span>
+            {OFFICE_HOURS_DISPLAY.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </div>
         </div>
       </div>

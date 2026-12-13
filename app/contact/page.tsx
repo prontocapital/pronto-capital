@@ -1,10 +1,19 @@
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getSiteCopy } from "@/lib/site-copy";
 import { pageMetadata } from "@/lib/seo";
+import {
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_TEL,
+  OFFICE_HOURS_DISPLAY,
+  WHATSAPP_NUMBER_DISPLAY,
+  WHATSAPP_URL
+} from "@/lib/contact";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   title: "Contact Us — Kampala Office and Loan Enquiries",
@@ -20,18 +29,35 @@ const contactSteps = [
   "Send an enquiry so the team can guide the next step."
 ];
 
+type ContactNote = {
+  title: string;
+  body: string;
+  href?: string;
+  external?: boolean;
+};
+
 export default async function ContactPage() {
   const copy = await getSiteCopy();
-  const contactNotes = [
+  const contactNotes: ContactNote[] = [
     {
       title: "Email",
       body: copy.contactEmail,
       href: `mailto:${copy.contactEmail}?subject=Pronto%20Capital%20loan%20enquiry`
     },
     {
-      title: "Office line",
-      body: "+256 761 749 762",
-      href: "tel:+256761749762"
+      title: "Office line (calls only)",
+      body: CONTACT_PHONE_DISPLAY,
+      href: `tel:${CONTACT_PHONE_TEL}`
+    },
+    {
+      title: "WhatsApp (chat only)",
+      body: WHATSAPP_NUMBER_DISPLAY,
+      href: WHATSAPP_URL,
+      external: true
+    },
+    {
+      title: "Working hours",
+      body: OFFICE_HOURS_DISPLAY.join(" · ")
     },
     {
       title: "Physical address",
@@ -54,13 +80,20 @@ export default async function ContactPage() {
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media contact-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "Contact", path: "/contact" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">Contact Pronto Capital</p>
             <h1 className="section-title">{copy.contactHeroHeadline}</h1>
             <p className="lede">{copy.contactHeroBody}</p>
             <div className="hero-actions">
-              <a className="button" href="/#calculator">
-                Start with an estimate
-              </a>
+              <Link className="button" href="/#calculator">
+                Start with a repayment estimate
+              </Link>
               <a className="button-ghost" href="#enquiry-form">
                 Send Enquiry
               </a>
@@ -88,7 +121,16 @@ export default async function ContactPage() {
             {contactNotes.map((item) => (
               <div key={item.title} className="panel contact-item contact-text-item">
                 <span className="trust-label">{item.title}</span>
-                {item.href ? <a href={item.href}>{item.body}</a> : <strong>{item.body}</strong>}
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  >
+                    {item.body}
+                  </a>
+                ) : (
+                  <strong>{item.body}</strong>
+                )}
               </div>
             ))}
           </div>

@@ -1,19 +1,29 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getLoanProducts } from "@/lib/website-content";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { ProductIcon } from "@/components/product-icons";
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { JsonLd } from "@/components/json-ld";
 import { pageMetadata } from "@/lib/seo";
+import { loanProductSchema } from "@/lib/structured-data";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-export const dynamic = "force-dynamic";
+// Product content can change in the database; revalidate periodically.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const loanProducts = await getLoanProducts();
+  return loanProducts.map((product) => ({ id: product.id }));
+}
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-UG", {
@@ -55,15 +65,17 @@ export default async function ProductDetailPage({ params }: Props) {
     <main>
       <SiteHeader />
 
+      <JsonLd data={loanProductSchema(product)} />
+
       <section className="section product-detail">
         <div className="shell">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <a href="/">Home</a>
-            <span aria-hidden="true">/</span>
-            <a href="/products">Products</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{product.name}</span>
-          </nav>
+          <Breadcrumbs
+            items={[
+              { name: "Home", path: "/" },
+              { name: "Products", path: "/products" },
+              { name: product.name, path: `/products/${product.id}` }
+            ]}
+          />
 
           <div className="section-head product-detail-head">
             <p className="eyebrow">Loan product</p>
@@ -95,10 +107,12 @@ export default async function ProductDetailPage({ params }: Props) {
                 className="product-flyer-media"
                 aria-label={`${product.name} product flyer`}
               >
-                <img
+                <Image
                   src={product.flyerImage}
                   alt={product.flyerAlt}
-                  loading="eager"
+                  fill
+                  priority
+                  sizes="(max-width: 980px) 100vw, 560px"
                   style={
                     product.flyerImagePosition
                       ? { objectPosition: product.flyerImagePosition }
@@ -167,12 +181,12 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>
 
           <div className="product-detail-nav product-detail-nav-footer">
-            <a className="button" href="/#calculator">
+            <Link className="button" href="/#calculator">
               Check your estimate
-            </a>
-            <a className="button-ghost" href="/faq">
-              Read the FAQs
-            </a>
+            </Link>
+            <Link className="button-ghost" href="/faq">
+              Read the loan FAQs
+            </Link>
           </div>
         </div>
       </section>
@@ -188,12 +202,12 @@ export default async function ProductDetailPage({ params }: Props) {
               <article className="panel advantage-card" key={related.id}>
                 <span className="trust-label">{related.flyerBadge ?? "Loan product"}</span>
                 <h3>
-                  <a href={`/products/${related.id}`}>{related.name}</a>
+                  <Link href={`/products/${related.id}`}>{related.name}</Link>
                 </h3>
                 <p className="feature-copy">{related.summary}</p>
-                <a className="button-ghost" href={`/products/${related.id}`}>
-                  View {related.name}
-                </a>
+                <Link className="button-ghost" href={`/products/${related.id}`}>
+                  View {related.name} details
+                </Link>
               </article>
             ))}
           </div>

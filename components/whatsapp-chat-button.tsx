@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { WHATSAPP_URL } from "@/lib/contact";
 
 export function WhatsAppChatButton() {
   const pathname = usePathname();
@@ -12,7 +13,7 @@ export function WhatsAppChatButton() {
   return (
     <a
       className="whatsapp-chat-button"
-      href="https://wa.me/256772919995"
+      href={WHATSAPP_URL}
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with Pronto Capital on WhatsApp"

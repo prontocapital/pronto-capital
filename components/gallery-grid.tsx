@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import type { GalleryImage } from "@/lib/website-content";
 
 type Props = {
@@ -47,7 +48,12 @@ export function GalleryGrid({ images }: Props) {
             onClick={() => setSelectedImage(item)}
             aria-label={`Open ${item.title}`}
           >
-            <img src={item.image} alt={item.title} loading="lazy" />
+            <Image
+              src={item.image}
+              alt={item.title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"
+            />
           </button>
         ))}
       </div>
@@ -74,10 +80,13 @@ export function GalleryGrid({ images }: Props) {
                 >
                   ×
                 </button>
-                <img
+                <Image
                   className="gallery-lightbox-image"
                   src={selectedImage.image}
                   alt={selectedImage.title}
+                  width={1600}
+                  height={1067}
+                  sizes="100vw"
                 />
               </div>
             </div>,

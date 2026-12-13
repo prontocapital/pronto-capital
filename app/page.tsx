@@ -1,17 +1,21 @@
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
+import { HeroVideo } from "@/components/hero-video";
 import { LoanProductCard } from "@/components/loan-product-card";
 import { LoanCalculator } from "@/components/loan-calculator";
 import { ProductCarousel } from "@/components/product-carousel";
 import { ProductIcon } from "@/components/product-icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import Image from "next/image";
 import { getCharges } from "@/lib/charges";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { getSiteCopy } from "@/lib/site-copy";
 import { getLoanProducts } from "@/lib/website-content";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+// Pricing depends on loan settings + charges; admin edits invalidate this page
+// immediately, and the 5-minute window is a safety net for direct DB changes.
+export const revalidate = 300;
 
 export const metadata = pageMetadata({
   title: "Pronto Capital | Logbook-Secured Loans in Uganda",
@@ -197,21 +201,17 @@ export default async function HomePage() {
           </div>
 
           <div className="hero-image-card">
-            <video
-              className="hero-video"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-hidden="true"
-            >
-              <source src="/finance_vid_pronto.mp4" type="video/mp4" />
-            </video>
-            <img
+            <Image
               src="/hero-uganda-home-lending.png"
               alt="Ugandan borrower and lending advisor discussing finance near a home and SUV"
               className="hero-image hero-image-fallback"
+              fill
+              priority
+              sizes="(max-width: 980px) 100vw, 720px"
+            />
+            <HeroVideo
+              src="/finance_vid_pronto.mp4"
+              poster="/hero-uganda-home-lending-poster.webp"
             />
             <div className="hero-image-note">
               <strong>For the plans people carry home</strong>

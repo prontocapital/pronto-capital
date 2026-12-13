@@ -1,10 +1,12 @@
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GalleryGrid } from "@/components/gallery-grid";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getGalleryImages } from "@/lib/website-content";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   title: "Gallery",
@@ -24,15 +26,21 @@ export default async function GalleryPage() {
         <div className="shell gallery-page-shell">
           <div className="gallery-page-header">
             <div>
+              <Breadcrumbs
+                items={[
+                  { name: "Home", path: "/" },
+                  { name: "Gallery", path: "/gallery" }
+                ]}
+              />
               <span className="gallery-page-kicker">Gallery</span>
               <h1 className="gallery-page-title">Pronto Capital gallery</h1>
               <p className="gallery-page-copy">
                 A glimpse into the professional image style for our team, clients, and company stories.
               </p>
             </div>
-            <a className="gallery-page-link" href="/">
-              Back to Home
-            </a>
+            <Link className="gallery-page-link" href="/">
+              Back to home
+            </Link>
           </div>
 
           <GalleryGrid images={galleryImages} />

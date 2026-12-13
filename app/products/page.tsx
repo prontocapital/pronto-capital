@@ -1,9 +1,12 @@
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getLoanProducts } from "@/lib/website-content";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+// Product content can change in the database; revalidate periodically.
+export const revalidate = 300;
 
 export const metadata = pageMetadata({
   title: "Loan Products — Logbook-Secured Lending in Uganda",
@@ -34,6 +37,13 @@ export default async function ProductsPage() {
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "Products", path: "/products" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">Loan products</p>
             <h1 className="section-title">
               Logbook-secured loans for the moments that cannot wait.
@@ -44,12 +54,12 @@ export default async function ProductsPage() {
               indicative repayment before you send an enquiry.
             </p>
             <div className="hero-actions">
-              <a className="button" href="/#calculator">
+              <Link className="button" href="/#calculator">
                 Check your estimate
-              </a>
-              <a className="button-ghost" href="/contact">
+              </Link>
+              <Link className="button-ghost" href="/contact">
                 Talk to the team
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -71,7 +81,7 @@ export default async function ProductsPage() {
               <article className="panel advantage-card" key={product.id}>
                 <span className="trust-label">{product.flyerBadge ?? "Loan product"}</span>
                 <h3>
-                  <a href={`/products/${product.id}`}>{product.name}</a>
+                  <Link href={`/products/${product.id}`}>{product.name}</Link>
                 </h3>
                 <p className="feature-copy">{product.summary}</p>
 
@@ -90,9 +100,9 @@ export default async function ProductsPage() {
                   </div>
                 </div>
 
-                <a className="button-ghost" href={`/products/${product.id}`}>
+                <Link className="button-ghost" href={`/products/${product.id}`}>
                   View {product.name} details
-                </a>
+                </Link>
               </article>
             ))}
           </div>
@@ -119,12 +129,12 @@ export default async function ProductsPage() {
               When the picture feels right, the team can guide valuation and paperwork.
             </p>
             <div className="hero-actions">
-              <a className="button" href="/#calculator">
+              <Link className="button" href="/#calculator">
                 Check your estimate
-              </a>
-              <a className="button-ghost" href="/faq">
-                Read the FAQs
-              </a>
+              </Link>
+              <Link className="button-ghost" href="/faq">
+                Read the loan FAQs
+              </Link>
             </div>
           </div>
         </div>

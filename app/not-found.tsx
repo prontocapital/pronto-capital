@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -22,21 +23,21 @@ export default function NotFound() {
               continue.
             </p>
             <div className="hero-actions">
-              <a className="button" href="/">
+              <Link className="button" href="/">
                 Back to home
-              </a>
-              <a className="button-ghost" href="/products">
+              </Link>
+              <Link className="button-ghost" href="/products">
                 Browse loan products
-              </a>
-              <a className="button-ghost" href="/contact">
+              </Link>
+              <Link className="button-ghost" href="/contact">
                 Contact the team
-              </a>
+              </Link>
             </div>
             <div className="not-found-links">
               <span>Popular pages:</span>
-              <a href="/#calculator">Loan calculator</a>
-              <a href="/faq">FAQs</a>
-              <a href="/blog">Blog</a>
+              <Link href="/#calculator">Loan calculator</Link>
+              <Link href="/faq">Loan FAQs</Link>
+              <Link href="/blog">Borrowing guides</Link>
             </div>
           </div>
         </div>

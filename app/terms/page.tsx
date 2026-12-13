@@ -1,9 +1,11 @@
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getSiteCopy } from "@/lib/site-copy";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   title: "Terms and Conditions",
@@ -146,6 +148,13 @@ export default async function TermsPage() {
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media legal-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "Terms and Conditions", path: "/terms" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">Website terms and conditions</p>
             <h1 className="section-title">{copy.termsHeadline}</h1>
             <p className="lede">{copy.termsIntro}</p>
@@ -161,7 +170,8 @@ export default async function TermsPage() {
             <p className="feature-copy">
               These terms explain how information is presented on this website, how indicative
               estimates work, and how visitors should use the site before any lending decision is
-              made.
+              made. See also our{" "}
+              <Link href="/privacy">privacy policy</Link>.
             </p>
           </div>
         </div>

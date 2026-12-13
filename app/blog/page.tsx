@@ -1,9 +1,12 @@
+import Link from "next/link";
+import Image from "next/image";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getBlogPosts } from "@/lib/website-content";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   title: "Borrowing and Business Insights",
@@ -22,6 +25,13 @@ export default async function BlogPage() {
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media blog-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "Blog", path: "/blog" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">Blog</p>
             <h1 className="section-title">Practical borrowing and business-growth insights.</h1>
             <p className="lede">
@@ -42,21 +52,26 @@ export default async function BlogPage() {
           <div className="blog-grid">
             {blogPosts.map((post) => (
               <article key={post.slug} className="panel blog-card">
-                <a className="blog-card-media" href={`/blog/${post.slug}`}>
-                  <img src={post.heroImage} alt={post.title} loading="lazy" />
-                </a>
+                <Link className="blog-card-media" href={`/blog/${post.slug}`}>
+                  <Image
+                    src={post.heroImage}
+                    alt={post.title}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"
+                  />
+                </Link>
                 <div className="blog-card-body">
                   <div className="blog-meta">
                     <span>{post.category}</span>
                     <span>{post.readTime}</span>
                   </div>
                   <h3>
-                    <a href={`/blog/${post.slug}`}>{post.title}</a>
+                    <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                   </h3>
                   <p className="feature-copy">{post.excerpt}</p>
-                  <a className="blog-link" href={`/blog/${post.slug}`}>
-                    Read post
-                  </a>
+                  <Link className="blog-link" href={`/blog/${post.slug}`}>
+                    Read {post.title}
+                  </Link>
                 </div>
               </article>
             ))}

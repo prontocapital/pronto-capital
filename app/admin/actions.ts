@@ -58,6 +58,8 @@ export async function updateLoanSettings(formData: FormData) {
   });
 
   revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/products/[id]", "page");
 
   redirect("/admin?status=success");
 }
@@ -138,6 +140,8 @@ export async function updateCharges(formData: FormData) {
   await saveCharges(charges);
 
   revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/products/[id]", "page");
   revalidatePath("/admin");
 
   redirect("/admin?status=charges-success");

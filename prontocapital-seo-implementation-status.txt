@@ -3,7 +3,7 @@ PRONTO CAPITAL — SEO REMEDIATION IMPLEMENTATION STATUS
 Date:          13 December 2026
 Repository:    /Users/mac/pronto-capital (Next.js 16 / App Router)
 Reference:     prontocapital-seo-audit-and-backlog.txt (task IDs P0-01…P2-07)
-Build status:  PASS (`npm run lint`: 0 errors, 8 warnings; `npm run build`: PASS)
+Build status:  PASS (`npm run lint`: 0 errors, 1 warning; `npm run build`: PASS)
 
 This file records what was implemented in the working tree. Nothing has been
 committed or deployed. The authoritative requirements remain in
@@ -78,13 +78,121 @@ P0-05  LEGAL, REGULATORY AND ENTITY DISCLOSURE — PARTIAL
     marked TODO(P0-05).
   * Added "Children" policy wording based on legal eligibility, and a
     privacy-contact section pointing to the Contact page.
-  * NOT DONE: verified legal entity name, registration number, UMRA licence
-    number, licensed address, customer-care hours, DPO/privacy contact, and
-    resolution of the two-phone-number conflict.
+  * CONFIRMED CONTACT FACTS now published: office line +256 761 749 762 is
+    calls only; WhatsApp +256 772 919 995 is a separate chat channel; office
+    hours are the client-provided schedule: Mon-Fri 8:30am-5:00pm, Saturday
+    closed, Sunday 9:00am-12:00pm. Centralised in lib/contact.ts.
+  * NOT DONE (deferred by owner): verified legal entity name, registration
+    number, UMRA licence number, licensed address, DPO/privacy contact.
 
 P1-12  BRANDED 404 — DONE (early)
   * Added app/not-found.tsx with 404 messaging, recovery links and CSS.
   * Verified unknown URLs return HTTP 404 with the branded page.
+
+P1-06  STRUCTURED DATA (JSON-LD) — DONE
+  * Added lib/structured-data.ts and components/json-ld.tsx (escapes "<").
+  * Site-wide Organization + FinancialService + WebSite graph in root layout.
+  * BreadcrumbList + LoanOrCredit on each product detail page.
+  * Article on blog posts, with datePublished from the seeded publish date.
+  * FAQPage on /faq only, matching the answers visible on that page.
+  * Organization node now includes the confirmed telephone (calls line) and
+    openingHoursSpecification (client schedule: Mon-Fri 08:30-17:00, Sun
+    09:00-12:00, Saturday closed) from lib/contact.ts.
+  * Deliberately omitted ratings, reviews, interest rates, offers and sameAs
+    until verified (P0-05 / P0-06).
+  * Verified every JSON-LD block parses in the production build.
+
+P1-10  SECURITY AND PRIVACY REVIEW — PARTIAL
+  * Server-side enquiry validation, honeypot and rate limiting (see P0-07).
+  * Added security headers in next.config.ts: CSP, X-Content-Type-Options,
+    X-Frame-Options, Referrer-Policy, Permissions-Policy; disabled x-powered-by.
+  * Verified the headers are served on all routes in the production build.
+  * Lead inbox is behind the admin session.
+  * NOT DONE: point-of-collection privacy wording and final legal sign-off.
+    The CSP keeps 'unsafe-inline' because Next injects inline hydration scripts;
+    tighten with nonces only if the team wants a stricter policy.
+
+P1-02  HOMEPAGE AND GLOBAL ASSET OPTIMISATION — DONE
+  * Migrated every <img> to next/image (hero, product cards, product detail,
+    blog list/detail, gallery tiles/lightbox, CEO portrait).
+  * next.config.ts: images.formats = AVIF + WebP, 1-year minimumCacheTTL, and
+    remotePatterns for images.unsplash.com / plus.unsplash.com.
+  * Original PNG filenames kept because the database stores those paths; the
+    optimizer delivers AVIF at 36-149 KB instead of 2.1-2.6 MB PNGs.
+  * Hero is now the LCP image with priority; below-the-fold media lazy-loads.
+  * Video: new client component components/hero-video.tsx renders preload="none"
+    with a 62 KB WebP poster, and only autoplays on desktop with a healthy
+    connection and no reduced-motion/save-data preference. Mobile keeps the
+    static image.
+  * Re-encoded public/finance_vid_pronto.mp4 from 2.42 MB to 352 KB
+    (960x540, 11.2 s, no audio) for the same visual role.
+  * Measured on a local production build: ~0.93 MB initial transfer
+    (HTML + JS + CSS + fonts + mobile hero); 1.33 MB if the desktop video plays.
+
+P1-03  IMAGE DIMENSIONS AND LAYOUT STABILITY — DONE
+  * All images now have intrinsic sizing: next/image fill inside containers
+    that reserve space (hero min-height, product media, blog aspect-ratio,
+    gallery 4:3 tiles) or explicit width/height (CEO portrait, lightbox).
+  * Added position:relative / aspect-ratio to .blog-card-media and
+    .blog-detail-image so fill images cannot reflow the page.
+  * Zero raw <img> elements remain in app/components.
+  * Field CLS still needs verification after deploy (no browser lab run here).
+
+P1-04  FONT LOADING STRATEGY — DONE
+  * Poppins reduced from 5 weights (300/400/500/600/700) to 3
+    (400/600/700), display: "swap", latin subset only.
+  * 3 woff2 files, 23.2 KB total, down from 5 files.
+  * 500-weight usages now resolve to the nearest loaded weight; decision
+    recorded because headings rely on 600/700 and 800 is synthesized.
+
+P1-05  RENDERING AND CACHING STRATEGY — DONE
+  * Removed force-dynamic from all 11 public routes; admin and API routes stay
+    dynamic.
+  * Route strategy:
+      /                                  ISR 300 s
+      /products                          ISR 300 s
+      /products/[id]                     SSG + ISR 300 s (9 paths)
+      /blog, /blog/[slug]                ISR 3600 s (SSG for 3 paths)
+      /about, /faq, /gallery, /contact,
+      /privacy, /terms                   ISR 3600 s
+      /admin, /admin/*, /api/*           dynamic (unchanged)
+  * Added generateStaticParams for product and blog detail routes.
+  * Admin actions now invalidate every affected path:
+      loan settings / charges -> /, /products, /products/[id]
+      site copy               -> /, /contact, /terms, /privacy
+  * Verified in a production build: x-nextjs-cache: HIT and
+    Cache-Control: s-maxage=300 (pricing pages) / 3600 (content pages).
+  * Warm local TTFB is 1.5-4.7 ms for static routes, versus the 1.10 s
+    dynamic baseline recorded in Appendix A.
+  * RISK NOTE: the 5-minute window exists because product and copy content can
+    also change directly in the database. Admin edits invalidate immediately.
+    Ensure DATABASE_URL is present during the build so prerendered pricing uses
+    real settings rather than the seeded defaults.
+
+P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
+  * Added components/breadcrumbs.tsx: renders a visible trail and the matching
+    BreadcrumbList JSON-LD from one items array. Supports a light tone for the
+    dark page-hero panels.
+  * Breadcrumbs now appear on /products, /products/[id], /blog, /blog/[slug],
+    /about, /faq, /gallery, /contact, /privacy and /terms. The product detail
+    page reuses the shared component instead of its inline markup.
+  * Products hub already linked every product page; product and related-product
+    CTAs now read "View {product name} details".
+  * Blog cards link with "Read {post title}" instead of "Read post".
+  * Every blog post now closes with a "Put this guide to work" panel linking to
+    the repayment calculator, the most relevant product page (for example the
+    working capital post links to /products/working-capital), and the loan FAQs.
+  * Product pages link to the calculator, the loan FAQs and three related
+    products. FAQ and About link to the calculator, products and contact.
+  * Privacy and Terms link to each other; the footer now links the gallery and
+    uses descriptive labels (About Pronto Capital, Loan products, Loan FAQs).
+  * Replaced internal <a> tags with next/link in the header, footer, product
+    hub/detail, blog list/detail, about, faq, gallery, contact, not-found and
+    legal pages. Same-page hash links and mailto:/tel: links stay as <a>.
+    Admin links were intentionally left unchanged.
+  * Verified on a production build: every public route is 200, every unique
+    internal link resolves without a 3xx, and each page emits exactly one
+    BreadcrumbList block alongside the site-wide graph.
 
 --------------------------------------------------------------------------------
 2. FILES CREATED
@@ -98,6 +206,11 @@ P1-12  BRANDED 404 — DONE (early)
   app/admin/enquiries/page.tsx
   app/not-found.tsx
   app/og/route.tsx
+  lib/structured-data.ts
+  components/json-ld.tsx
+  lib/contact.ts
+  components/hero-video.tsx
+  components/breadcrumbs.tsx
   vercel.json
 
 --------------------------------------------------------------------------------
@@ -119,7 +232,13 @@ P1-12  BRANDED 404 — DONE (early)
   components/loan-calculator.tsx
   components/site-header.tsx
   components/site-footer.tsx
+  components/whatsapp-chat-button.tsx
+  components/loan-product-card.tsx
+  components/gallery-grid.tsx
   scripts/db-migrate.ts
+  next.config.ts
+  public/finance_vid_pronto.mp4
+  public/hero-uganda-home-lending-poster.webp
 
 --------------------------------------------------------------------------------
 4. REQUIRED BEFORE DEPLOYMENT
@@ -127,6 +246,10 @@ P1-12  BRANDED 404 — DONE (early)
   [ ] Run `npm run db:migrate` against production/staging with DATABASE_URL set,
       so public.enquiries exists. Without it, submissions return a clean 503.
   [ ] Confirm INFO email inbox is monitored, or change the error fallback copy.
+  [ ] Ensure DATABASE_URL is available during the build. Public pages are now
+      prerendered; without DB access the build falls back to seeded defaults.
+  [ ] After deploy, confirm cache headers on /, /products and a product page:
+        curl -sI https://www.prontocapital.ug/ | grep -i 'cache-control\\|x-nextjs-cache'
   [ ] P0-04: a vercel.json fallback now redirects the apex host to www in one
       rule, but Vercel's own HTTP->HTTPS redirect may still run first. After the
       next deploy, re-check with:
@@ -147,10 +270,10 @@ P1-12  BRANDED 404 — DONE (early)
   1. Registered legal entity name and company registration number.
   2. UMRA licence number and licence category/status.
   3. Licensed physical address (is Forest Mall the licensed address?).
-  4. Confirmed official phone number — the site currently shows
-     +256 761 749 762 in the footer/contact page but +256 772 919 995 in the
-     WhatsApp button. Which is correct?
-  5. Customer-care hours.
+  4. FIXED: the office line +256 761 749 762 is now labelled calls-only and
+     the WhatsApp channel +256 772 919 995 is separate. No conflict remains.
+  5. FIXED: office hours are the client-provided schedule (Mon-Fri
+     8:30am-5:00pm, Saturday closed, Sunday 9:00am-12:00pm).
   6. Named Data Protection Officer or privacy contact (name, email, phone).
   7. Confirmation that info@prontocapital.ug is actively monitored.
 

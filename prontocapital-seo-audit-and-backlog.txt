@@ -1239,30 +1239,42 @@ release. Re-measure on the same device/network profile and record the date.
 
   METRIC                          BEFORE        AFTER     DATE / NOTES
   ------------------------------  ------------  --------  -----------------
-  robots.txt status               404
-  sitemap.xml status              404
-  /products status                404
-  Indexed pages (Google)          unknown*
-  Indexed pages (Bing)            0
-  Unique titles                   1 of 12
-  Unique descriptions             1 of 12
-  Canonical tags                  0 of 12
-  JSON-LD blocks                  0
-  Homepage HTML (raw / gzip)      137,686 B / ~21 KB
-  Homepage linked assets          26.5 MB
-  Product flyer images            ~19 MB (9 files)
-  Hero image (preloaded)          2.36 MB
-  Hero video                      2.42 MB
-  JavaScript                      653 KB
-  CSS                             55 KB
-  TTFB                            1.10 s
-  Total load (cold)               1.73 s
-  Cache-Control on HTML           private, no-store
-  Poppins weights preloaded       5
-  Images without dimensions       7 of 7
-  Homepage word count             1,387
-  Product page word count         87–90
-  Blog posts                      3 (≈250 words each)
+  robots.txt status               404           200
+  sitemap.xml status              404           200
+  /products status                404           200
+  Indexed pages (Google)          unknown*      pending   (see P0-09)
+  Indexed pages (Bing)            0             pending   (see P0-09)
+  Unique titles                   1 of 12       12 of 12  verified in build
+  Unique descriptions             1 of 12       12 of 12  verified in build
+  Canonical tags                  0 of 12       12 of 12  verified in build
+  JSON-LD blocks                  0             Org+WebSite sitewide, plus
+                                                LoanOrCredit/Breadcrumb/Article/FAQ
+  Homepage HTML (raw / gzip)      137,686 B /   157,897 B raw; host applies
+                                  ~21 KB        compression in production
+  Homepage linked assets          26.5 MB       ~0.93 MB initial transfer
+                                                (video + poster deferred)
+  Product flyer images            ~19 MB (9)    ~79-149 KB AVIF each, on demand
+  Hero image (preloaded)          2.36 MB       46 KB mobile / 74 KB desktop AVIF
+  Hero video                      2.42 MB       352 KB (960x540, 11.2 s, no audio)
+  JavaScript                      653 KB        653 KB (unchanged)
+  CSS                             55 KB         54 KB
+  TTFB                            1.10 s        1.5-4.7 ms warm (local static HIT);
+                                                re-measure on the deployed host
+  Total load (cold)               1.73 s        not re-measured locally
+  Cache-Control on HTML           private,      s-maxage=300 or 3600 with
+                                  no-store      stale-while-revalidate
+  Poppins weights preloaded       5             3 (400/600/700), 23 KB total
+  Images without dimensions       7 of 7        0 (all next/image with fill or
+                                                explicit width/height)
+  Homepage word count             1,387         unchanged
+  Product page word count         87–90         unchanged (see P1-01)
+  Blog posts                      3 (≈250 words each)   unchanged
+
+  AFTER measurements taken on a local production build (next start) with image
+  requests negotiated as AVIF. Host-level compression is not applied locally,
+  so transfer will be smaller on Vercel/Cloudflare. Public pages are now ISR
+  (P1-05), so re-run the deployed TTFB check and field Core Web Vitals after
+  release.
 
   * Verify with Search Console once P0-09 is complete.
 

@@ -1,10 +1,14 @@
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { JsonLd } from "@/components/json-ld";
 import { getFaqItems } from "@/lib/website-content";
 import { pageMetadata } from "@/lib/seo";
+import { faqSchema } from "@/lib/structured-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   title: "Loan FAQs — Documents, Repayment and Eligibility",
@@ -20,9 +24,18 @@ export default async function FaqPage() {
     <main>
       <SiteHeader />
 
+      <JsonLd data={faqSchema(faqItems)} />
+
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media legal-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "FAQ", path: "/faq" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">Frequently Asked Questions</p>
             <h1 className="section-title">Straight answers before you start the application.</h1>
             <p className="lede">
@@ -30,9 +43,9 @@ export default async function FaqPage() {
               before you move into a full Pronto Capital enquiry.
             </p>
             <div className="hero-actions">
-              <a className="button" href="/#calculator">
-                Start with an estimate
-              </a>
+              <Link className="button" href="/#calculator">
+                Start with a repayment estimate
+              </Link>
               <EnquiryModalTrigger />
             </div>
           </div>
@@ -76,12 +89,12 @@ export default async function FaqPage() {
               but the first step should still feel clear and manageable.
             </p>
             <div className="hero-actions">
-              <a className="button" href="/#products">
-                View products
-              </a>
-              <a className="button-ghost" href="/contact">
-                Contact Pronto
-              </a>
+              <Link className="button" href="/products">
+                Compare loan products
+              </Link>
+              <Link className="button-ghost" href="/contact">
+                Contact Pronto Capital
+              </Link>
             </div>
           </div>
         </div>

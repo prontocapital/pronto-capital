@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { ScrollRevealManager } from "@/components/scroll-reveal-manager";
 import { WhatsAppChatButton } from "@/components/whatsapp-chat-button";
 import { Poppins } from "next/font/google";
+import { siteSchemaGraph } from "@/lib/structured-data";
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_ALT,
@@ -13,7 +15,8 @@ import "./globals.css";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"]
+  weight: ["400", "600", "700"],
+  display: "swap"
 });
 
 const defaultTitle = "Pronto Capital | Logbook-Secured Loans in Uganda";
@@ -57,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en-UG">
       <body className={poppins.className}>
+        <JsonLd data={siteSchemaGraph()} />
         <ScrollRevealManager />
         {children}
         <WhatsAppChatButton />

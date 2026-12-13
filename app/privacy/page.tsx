@@ -1,9 +1,11 @@
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getSiteCopy } from "@/lib/site-copy";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
@@ -157,6 +159,13 @@ export default async function PrivacyPage() {
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media legal-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "Privacy Policy", path: "/privacy" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">Privacy policy</p>
             <h1 className="section-title">{copy.privacyHeadline}</h1>
             <p className="lede">{copy.privacyIntro}</p>
@@ -171,7 +180,8 @@ export default async function PrivacyPage() {
             <strong>{effectiveDate}</strong>
             <p className="feature-copy">
               This policy explains how we handle personal data across our website, calculators and
-              enquiry forms. It should be read together with our Website Terms and Conditions.
+              enquiry forms. Read it together with our{" "}
+              <Link href="/terms">website terms and conditions</Link>.
             </p>
           </div>
         </div>

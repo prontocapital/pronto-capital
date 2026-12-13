@@ -1,4 +1,6 @@
+import Link from "next/link";
 import Image from "next/image";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getFaqItems } from "@/lib/website-content";
@@ -33,7 +35,7 @@ const approach = [
   "Keep communication practical, fast, and easy to follow from enquiry to decision."
 ];
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function AboutPage() {
   const faqItems = await getFaqItems();
@@ -45,6 +47,13 @@ export default async function AboutPage() {
       <section className="section page-hero">
         <div className="page-hero-panel page-hero-media about-hero-media">
           <div className="shell page-hero-content">
+            <Breadcrumbs
+              tone="light"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "About", path: "/about" }
+              ]}
+            />
             <p className="eyebrow eyebrow-light">About Pronto Capital</p>
             <h1 className="section-title">Short-term lending built for speed, transparency, and responsible approvals.</h1>
             <p className="lede">
@@ -53,12 +62,12 @@ export default async function AboutPage() {
               and a credit process built around responsible lending.
             </p>
             <div className="hero-actions">
-              <a className="button" href="/#calculator">
-                Start with an estimate
-              </a>
-              <a className="button-ghost" href="/contact">
-                Contact Pronto
-              </a>
+              <Link className="button" href="/#calculator">
+                Start with a repayment estimate
+              </Link>
+              <Link className="button-ghost" href="/contact">
+                Contact Pronto Capital
+              </Link>
             </div>
           </div>
         </div>
@@ -176,9 +185,9 @@ export default async function AboutPage() {
               <p className="eyebrow">FAQ preview</p>
               <h2 className="section-title">Common borrowing questions we answer early.</h2>
             </div>
-            <a className="button-ghost" href="/faq">
-              Open FAQ page
-            </a>
+            <Link className="button-ghost" href="/faq">
+              Open the loan FAQ page
+            </Link>
           </div>
 
           <div className="faq-grid">

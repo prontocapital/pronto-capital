@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export function SiteHeader() {
@@ -12,7 +13,7 @@ export function SiteHeader() {
   return (
     <header className="topbar">
       <div className="shell topbar-inner">
-        <a className="brand-lockup brand-link" href="/" onClick={closeMenu}>
+        <Link className="brand-lockup brand-link" href="/" onClick={closeMenu}>
           <span className="brand-mark" aria-hidden="true">
             <span className="brand-mark-loop brand-mark-loop-blue" />
             <span className="brand-mark-loop brand-mark-loop-green" />
@@ -21,7 +22,7 @@ export function SiteHeader() {
             <strong>PRONTO</strong>
             <span>CAPITAL</span>
           </span>
-        </a>
+        </Link>
 
         <button
           type="button"
@@ -36,38 +37,38 @@ export function SiteHeader() {
         </button>
 
         <nav className={`nav-links${isOpen ? " is-open" : ""}`} aria-label="Primary">
-          <a href="/about" onClick={closeMenu}>
+          <Link href="/about" onClick={closeMenu}>
             About
-          </a>
-          <a href="/products" onClick={closeMenu}>
+          </Link>
+          <Link href="/products" onClick={closeMenu}>
             Products
-          </a>
-          <a href="/#process" onClick={closeMenu}>
+          </Link>
+          <Link href="/#process" onClick={closeMenu}>
             How It Works
-          </a>
-          <a href="/#calculator" onClick={closeMenu}>
+          </Link>
+          <Link href="/#calculator" onClick={closeMenu}>
             Loan Calculator
-          </a>
-          <a href="/faq" onClick={closeMenu}>
+          </Link>
+          <Link href="/faq" onClick={closeMenu}>
             FAQ
-          </a>
-          <a href="/gallery" onClick={closeMenu}>
+          </Link>
+          <Link href="/gallery" onClick={closeMenu}>
             Gallery
-          </a>
-          <a href="/blog" onClick={closeMenu}>
+          </Link>
+          <Link href="/blog" onClick={closeMenu}>
             Blog
-          </a>
-          <a href="/contact" onClick={closeMenu}>
+          </Link>
+          <Link href="/contact" onClick={closeMenu}>
             Contact
-          </a>
-          <a className="button mobile-nav-cta" href="/#calculator" onClick={closeMenu}>
+          </Link>
+          <Link className="button mobile-nav-cta" href="/#calculator" onClick={closeMenu}>
             Get estimate
-          </a>
+          </Link>
         </nav>
 
-        <a className="button nav-cta" href="/#calculator" onClick={closeMenu}>
+        <Link className="button nav-cta" href="/#calculator" onClick={closeMenu}>
           Get estimate
-        </a>
+        </Link>
       </div>
     </header>
   );
