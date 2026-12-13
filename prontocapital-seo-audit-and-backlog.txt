@@ -1,0 +1,1325 @@
+================================================================================
+PRONTO CAPITAL UGANDA
+TECHNICAL SEO, WEBSITE QUALITY & CONVERSION IMPLEMENTATION BACKLOG
+================================================================================
+
+DOCUMENT CONTROL
+
+  Website:        https://prontocapital.ug  (canonical host: www)
+  Document type:  Diagnostic audit + developer-ready implementation backlog
+  Date:           13 December 2026
+  Status:         Proposed backlog, not yet implemented
+  Basis:          Merged from two sources:
+                    (A) Diagnostic audit of the live site (HTTP, rendered HTML,
+                        response headers, asset weights) and the Next.js source
+                        repository in /Users/mac/pronto-capital.
+                    (B) Client-supplied developer-ready backlog covering legal,
+                        conversion, accessibility, security and growth work.
+  Reconciliation: Where the two sources overlapped, findings were merged and
+                  duplicated tasks removed. Where they conflicted, the change is
+                  noted in Appendix B. Two items were promoted to P0 relative to
+                  source (B): product-page navigation (P0-08) and search-engine
+                  verification (P0-09).
+
+CONTENTS
+
+   1. Executive summary
+   2. Evidence base — measured baseline
+   3. P0 — Critical
+   4. P1 — High
+   5. P2 — Growth
+   6. Implementation sequence
+   7. Definition of done
+   8. Final QA checklist
+   9. Constraints, dependencies and limits
+  Appendix A — Baseline measurement record
+  Appendix B — Traceability to source reports
+
+
+================================================================================
+1. EXECUTIVE SUMMARY
+================================================================================
+
+1.1 VERDICT
+
+The site is well built. Design, copy quality and the technical foundation are
+sound: content is server-rendered, URLs are clean, HTTPS/HSTS and 404 handling
+are correct, images carry descriptive alt text and heading order is logical.
+
+The SEO layer, however, is largely absent. This is not "under-optimization" —
+several core mechanisms were never implemented:
+
+  - No robots.txt and no sitemap (both 404).
+  - One <title> and one meta description shared by every page.
+  - No canonical tags, no Open Graph/Twitter cards, no structured data.
+  - 26.5 MB of assets on the homepage (19 MB of product flyers alone).
+  - Every content route forced dynamic; no CDN caching; TTFB 1.10 s.
+  - No analytics and no search-engine verification, so none of the above was
+    visible to anyone.
+
+Independent corroboration: a live `site:prontocapital.ug` query returns zero
+results in Bing, consistent with the site being effectively unindexed there.
+
+The combined backlog therefore does three things in order: make the site
+crawlable and measurable (P0), make it fast, transparent and trustworthy (P1),
+then build durable organic visibility (P2).
+
+1.2 AREA SCORECARD
+
+  Area                     State      Primary evidence
+  -----------------------  ---------  ----------------------------------------
+  Crawl infrastructure     CRITICAL   robots.txt 404; sitemap.xml 404;
+                                      /products 404; 0 Bing results
+  On-page metadata         CRITICAL   Identical title/description on all 12
+                                      routes; 0 canonicals; 0 social cards
+  Content / keywords       WEAK       Slogan H1; 87–90-word product pages;
+                                      "Uganda" appears once on the homepage
+  Performance / CWV        CRITICAL   26.5 MB homepage assets; 2.36 MB hero
+                                      preload; no image dimensions
+  Structured data          CRITICAL   0 JSON-LD blocks
+  Local SEO                WEAK       NAP only in footer; two different phone
+                                      numbers published
+  E-E-A-T (YMYL finance)   WEAK       No licence, registration or leadership
+                                      disclosure; privacy policy contains an
+                                      unfilled placeholder
+  Measurement              CRITICAL   No analytics; no GSC/Bing verification
+
+1.3 HOW THE WORK IS PRIORITIZED
+
+  P0 — Critical   Indexing blockers, legal disclosure, pricing transparency and
+                  broken commercial journeys. Nothing else compounds until these
+                  are done.
+  P1 — High       Performance, product information, analytics, accessibility,
+                  security, internal linking and trust content.
+  P2 — Growth     Keyword coverage, content depth, local SEO, backlinks and CTR
+                  optimization. Durable, ongoing work.
+
+  Task IDs (P0-01 … P2-07) are stable. Each item lists category, owner,
+  affected routes, evidence, issue, implementation, acceptance criteria and
+  dependencies so it can be copied directly into an issue tracker.
+
+1.4 IMPLEMENTATION PRINCIPLES
+
+  1. Preserve existing application functionality unless a change is explicitly
+     required.
+  2. Do not introduce fabricated testimonials, regulatory claims or customer
+     information.
+  3. Verify all legal and financial disclosures with the appropriate company
+     personnel before publication.
+  4. Avoid blanket caching changes on personalized or request-dependent pages.
+  5. Validate every implementation against measurable acceptance criteria.
+  6. Test on mobile devices and on low-bandwidth connections.
+  7. Do not treat SEO score improvements as a substitute for real search
+     visibility or lead conversion.
+  8. Record before/after measurements (Appendix A) for every performance and
+     rendering task.
+
+
+================================================================================
+2. EVIDENCE BASE — MEASURED BASELINE
+================================================================================
+
+All figures below were measured on 13 December 2026 against production. They
+are the reference points for acceptance testing; no change should be accepted
+without a comparable "after" measurement.
+
+2.1 CRAWL AND INDEXING
+
+  GET /robots.txt                    404
+  GET /sitemap.xml                   404
+  GET /products                      404   (detail pages exist and return 200)
+  Bing `site:prontocapital.ug`       0 results
+  http://prontocapital.ug            308 -> https://prontocapital.ug
+  https://prontocapital.ug           308 -> https://www.prontocapital.ug
+                                     (two hops for an HTTP request)
+  404 handling                       correct: HTTP 404, meta noindex
+  Canonical tags                     none on any route
+
+2.2 METADATA AND RENDERED HEAD
+
+  Routes sampled: /, /about, /faq, /gallery, /blog, /contact,
+  /products/express, /products/personal, /privacy, /terms  (plus 2 x 404)
+
+  <title> on every 200 response:     "Pronto Capital"
+  meta description:                  identical 190-character string on all
+  rel="canonical":                   0 of 12
+  og:* / twitter:*:                  0
+  application/ld+json:               0
+  export const metadata (source):    1 occurrence, in app/layout.tsx
+  lang attribute:                    "en"  (not en-UG)
+
+2.3 PERFORMANCE AND ASSET WEIGHT (HOMEPAGE)
+
+  Asset group                    Weight        Notes
+  -----------------------------  ------------  --------------------------
+  9 product flyer PNGs           ~19 MB        2.1–2.6 MB each
+  Hero PNG (preloaded as LCP)      2.36 MB      1774 x 887, PNG
+  Autoplay hero video              2.42 MB      autoPlay, muted, loop
+  JavaScript (10 chunks)           653 KB
+  CSS                               55 KB
+  -----------------------------  ------------
+  TOTAL LINKED ASSETS            26.5 MB
+
+  HTML:            137,686 bytes raw / ~21 KB gzip
+  TTFB:            1.10 s (x-vercel-cache: MISS)
+  Total load:      1.73 s
+  Cache-Control:   private, no-cache, no-store, max-age=0, must-revalidate
+  Rendering:       export const dynamic = "force-dynamic" on 11 content routes
+  Fonts:           Poppins 300/400/500/600/700 — 5 preloaded woff2 files
+  Images:          7 raw <img> tags; 0 use next/image; 0 have width/height
+
+2.4 CONTENT INVENTORY
+
+  Homepage             1,387 words; "Uganda" x1, "Kampala" x1, "logbook" x3
+  Product pages        87 and 90 words (measured on /products/express and
+                       /products/school); one H1, no body copy
+  About                567 words
+  FAQ                  367 words, 6 items, introduced as "Sample questions"
+  Blog                 3 posts, ~250 words each, dated May 2026; index headline
+                       "Three simple reads to get started"
+  Blog images          hotlinked Unsplash URLs with ixid tracking parameters
+  Gallery              Unsplash-hosted images
+  Product naming       KALEKKE KASOME, TAMBULA NGA BOSS, GUMITE BUSINESS
+                       (brand voice, no search intent)
+
+2.5 TRUST, LEGAL AND CONTACT SIGNALS
+
+  Privacy Policy        Contains a literal placeholder instruction:
+                        "The final published production version should insert
+                        the confirmed physical address, principal email
+                        address, main phone number, and privacy or Data
+                        Protection Officer contact details."
+                        Elsewhere written in conditional/future tense
+                        ("should also be disclosed", "should be obtained").
+  Terms                 Conditional/future-tense template wording.
+  Entity/licence        No company registration or moneylender/Tier 4 licence
+                        disclosure anywhere on the site.
+  Leadership            public/barbara-mugeni-ceo.jpeg exists but is unused.
+  Phone numbers         Footer and Contact: tel:+256 761 749 762
+                        WhatsApp CTA:       wa.me/256 772 919 995
+                        (two different numbers — official number unresolved)
+  Email                 info@prontocapital.ug
+  Address               Block B, 3rd Floor, Forest Mall, Lugogo Bypass, Kampala
+                        (footer only; no dedicated location block or map)
+  Testimonials          Anonymous personas: "Business owner", "Parent",
+                        "Returning prospect"
+  Social profiles       None linked from the site
+  Analytics             None installed
+  Verification          No google-site-verification tag or file
+
+2.6 WHAT EACH SOURCE CONTRIBUTED
+
+  Source (A) — diagnostic audit:
+    Measured evidence (2.1–2.5), metadata/canonical/social gaps, asset weight,
+    rendering/caching diagnosis, product-page dead ends, content and keyword
+    gaps, structured-data inventory, local/E-E-A-T gaps, measurement gaps.
+
+  Source (B) — developer backlog:
+    Task framing and acceptance criteria, legal/compliance workflow, calculator
+    pricing transparency, form/lead QA, product-page content template,
+    accessibility, security/privacy review, analytics event model, keyword
+    mapping, backlink and CTR programmes, sprint plan, definition of done.
+
+  Both sources independently identified: missing robots/sitemap, missing
+  products hub, duplicate metadata, redirect chain, missing product-page
+  navigation, unoptimized images, missing dimensions, font preloads,
+  force-dynamic, absent structured data, absent analytics and absent local SEO.
+
+
+================================================================================
+3. P0 — CRITICAL
+================================================================================
+
+--------------------------------------------------------------------------------
+P0-01  ROBOTS.TXT AND SITEMAP AVAILABILITY
+--------------------------------------------------------------------------------
+Category:         Technical SEO
+Owner:            Engineering
+Affected routes:  /robots.txt, /sitemap.xml
+
+EVIDENCE
+  Both endpoints return HTTP 404. The repository contains no app/robots.ts and
+  no app/sitemap.ts. Admin and API routes are currently crawlable by default.
+
+ISSUE
+  Search engines have no crawl directives and no URL inventory. Discovery
+  depends entirely on internal links, and the product pages (the commercial
+  core of the site) are reachable only from the homepage carousel.
+
+IMPLEMENTATION
+  1. Add app/robots.ts returning a valid robots.txt: allow public routes,
+     disallow /admin, /api, and any non-indexable path; declare the sitemap URL.
+  2. Add app/sitemap.ts generating entries from live content (loan products,
+     blog posts) plus static routes: /, /about, /products, /faq, /blog,
+     /gallery, /contact, /privacy, /terms.
+  3. Emit absolute HTTPS URLs on the canonical host (www), with lastModified
+     where meaningful.
+  4. Exclude 404s, redirects, duplicate URLs, noindex pages and admin/API
+     routes.
+  5. Keep the sitemap in sync with P2-02 (slug changes).
+
+ACCEPTANCE CRITERIA
+  [ ] /robots.txt returns HTTP 200.
+  [ ] /sitemap.xml returns HTTP 200 and is well-formed XML.
+  [ ] Every URL in the sitemap returns HTTP 200.
+  [ ] No noindex URL appears in the sitemap.
+  [ ] All URLs use https://www.prontocapital.ug.
+  [ ] Sitemap is referenced from robots.txt.
+  [ ] Sitemap is submitted to Google Search Console and Bing Webmaster Tools.
+
+DEPENDENCIES
+  P0-02 and P0-03 should land first or alongside, so the sitemap lists URLs that
+  already return correct metadata.
+
+--------------------------------------------------------------------------------
+P0-02  PRODUCTS HUB AND COMMERCIAL NAVIGATION
+--------------------------------------------------------------------------------
+Category:         Information architecture / Technical SEO
+Owner:            Engineering + product
+Affected routes:  /products (new), primary navigation
+
+EVIDENCE
+  /products returns 404 while /products/express, /products/personal and 7 other
+  detail pages return 200. The primary navigation's "Products" item points to
+  the homepage anchor /#products instead of a hub page.
+
+ISSUE
+  A user or crawler that trims a product URL hits a dead end. There is no single
+  page that explains the product range, and the anchor-only navigation gives
+  product pages almost no site-wide internal links.
+
+IMPLEMENTATION
+  1. Create /products: all active loan products from the database, each with a
+     short description, indicative amount, turnaround and an eligibility
+     summary.
+  2. Link every card to its detail page; keep one clear CTA per card.
+  3. Add unique title, description, canonical and Open Graph image.
+  4. Change the primary navigation "Products" item to /products (keep the
+     homepage anchor available from within the page).
+  5. Add the hub to the footer and to the sitemap.
+  6. Decide explicitly whether legacy /#products links should redirect or
+     scroll; do not leave both behaviours undocumented.
+
+ACCEPTANCE CRITERIA
+  [ ] /products returns HTTP 200.
+  [ ] All active products are listed and each card links to the correct page.
+  [ ] Page has a unique title, description and canonical.
+  [ ] Page is reachable from the header, footer and sitemap.
+  [ ] No broken product links from the hub.
+
+--------------------------------------------------------------------------------
+P0-03  UNIQUE METADATA, CANONICALS AND SOCIAL CARDS
+--------------------------------------------------------------------------------
+Category:         Technical SEO
+Owner:            Engineering + content
+Affected routes:  All public indexable routes
+
+EVIDENCE
+  Every sampled route returns <title>Pronto Capital</title> and the same
+  190-character description. There is exactly one metadata export in the
+  codebase (app/layout.tsx). Zero rel="canonical", og:* or twitter:* tags.
+
+ISSUE
+  No page targets a search query, Google sees near-duplicate pages, and links
+  shared on WhatsApp (the primary CTA channel) render without a title, summary
+  or image.
+
+IMPLEMENTATION
+  1. In app/layout.tsx add metadataBase (https://www.prontocapital.ug),
+     title.default, title.template "%s | Pronto Capital", a global description,
+     default Open Graph/Twitter data and a robots directive.
+  2. Add route-specific metadata or generateMetadata() for: /, /about,
+     /products, /products/[id], /faq, /blog, /blog/[slug], /contact,
+     /gallery, /privacy, /terms.
+  3. Add rel=canonical (absolute, preferred host) to every route.
+  4. Add Open Graph and Twitter/X tags, with a 1200x630 default share image and
+     product-specific images where available.
+  5. Ensure product and blog metadata is generated from content, not hard-coded
+     per file, so database edits do not silently desynchronise.
+  6. Add descriptions that state product, purpose, location and indicative
+     terms — no superlatives or guarantees.
+
+ACCEPTANCE CRITERIA
+  [ ] Every indexable route has a unique title.
+  [ ] Every indexable route has a unique meta description.
+  [ ] Canonicals resolve to the preferred host and are self-referencing.
+  [ ] Open Graph and Twitter tags are present and render in a link preview.
+  [ ] No production page inherits unintended generic metadata.
+  [ ] Metadata is present in the server-rendered HTML (curl-verifiable).
+
+--------------------------------------------------------------------------------
+P0-04  HOSTNAME AND REDIRECT ARCHITECTURE
+--------------------------------------------------------------------------------
+Category:         Technical SEO
+Owner:            Engineering / hosting
+Affected routes:  All host variants
+
+EVIDENCE
+  http://prontocapital.ug -> 308 -> https://prontocapital.ug -> 308 ->
+  https://www.prontocapital.ug. An HTTP request therefore follows two hops.
+
+IMPLEMENTATION
+  1. Confirm https://www.prontocapital.ug as the single preferred host.
+  2. Redirect HTTP apex and HTTPS apex directly to the HTTPS www host in one
+     hop (configure at the hosting/DNS layer rather than chaining app rules).
+  3. Use 301 (or 308 where method preservation is required) consistently.
+  4. Update internal links, canonical tags and the sitemap to the preferred
+     host.
+  5. Verify HSTS continues to be served on the canonical host.
+
+ACCEPTANCE CRITERIA
+  [ ] Every non-canonical variant redirects directly to the final URL.
+  [ ] No redirect chain exceeds one hop.
+  [ ] No redirect loops.
+  [ ] Internal links never point at a redirected URL.
+  [ ] Canonical metadata and sitemap use the preferred host consistently.
+
+--------------------------------------------------------------------------------
+P0-05  LEGAL, REGULATORY AND ENTITY DISCLOSURE
+--------------------------------------------------------------------------------
+Category:         Compliance, trust, YMYL quality
+Owner:            Management + legal/compliance + engineering
+Affected routes:  /terms, /privacy, /about, /contact, footer
+
+EVIDENCE
+  The Privacy Policy currently contains an instruction rather than a policy:
+  "The final published production version should insert the confirmed physical
+  address, principal email address, main phone number, and privacy or Data
+  Protection Officer contact details." Both legal pages use conditional or
+  future-tense template wording throughout. No registration or licence
+  information appears anywhere on the site. Two different phone numbers are
+  published (P0-05 note below).
+
+ISSUE
+  Lending is a YMYL ("your money or your life") topic. Placeholder legal content
+  and absent regulatory identity weaken trust with users and with search quality
+  evaluation, and create genuine compliance exposure.
+
+IMPLEMENTATION
+  1. Confirm and publish the registered legal entity name and registration
+     number.
+  2. Confirm the applicable licence/regulator (for example the relevant
+     moneylender or Tier 4 microfinance regime) and publish it only as verified.
+  3. Publish the licensed physical address and official contact details.
+  4. Resolve the phone-number discrepancy: +256 761 749 762 (footer/contact)
+     versus +256 772 919 995 (WhatsApp). Confirm which is official, then use the
+     same number everywhere or label each number's purpose.
+  5. Complete the Privacy Policy: data controller identity, privacy contact or
+     DPO, retention, sharing, cross-border transfers, data-subject rights and
+     complaint route, with a real effective date.
+  6. Replace all future-tense/conditional legal wording with statements of
+     actual practice.
+  7. Add a cookie notice if and when analytics or pixels are introduced
+     (see P1-07).
+  8. Remove every placeholder token from both legal pages.
+
+ACCEPTANCE CRITERIA
+  [ ] No template or placeholder text remains.
+  [ ] Legal entity name is accurate and identical across pages.
+  [ ] Regulatory claims are verified before publication.
+  [ ] Privacy contact details are functional and monitored.
+  [ ] Terms and Privacy are linked from the footer on every page.
+  [ ] Final wording carries documented sign-off from legal/compliance.
+
+DEPENDENCIES
+  Company management and legal/compliance review. Do not infer licensing status.
+
+--------------------------------------------------------------------------------
+P0-06  LOAN CALCULATOR PRICING TRANSPARENCY
+--------------------------------------------------------------------------------
+Category:         Financial transparency / conversion
+Owner:            Product + finance + engineering
+Affected routes:  Homepage calculator, product pages
+
+ISSUE
+  The calculator shows indicative deductions and repayments, but the
+  composition of upfront deductions and the total cost of borrowing are not
+  fully explained.
+
+IMPLEMENTATION
+  1. Explain every upfront deduction line by line.
+  2. Distinguish interest, company fees and third-party charges.
+  3. Explain any recurring monthly fee.
+  4. Display total amount repayable and net amount disbursed.
+  5. State clearly whether the quoted repayment includes all charges.
+  6. Explain early settlement terms and any conditions.
+  7. Add a representative example with assumptions.
+  8. Ensure formulas match the approved pricing policy exactly.
+
+ACCEPTANCE CRITERIA
+  [ ] No unexplained deduction remains.
+  [ ] Net disbursement and total repayment are both visible.
+  [ ] Outputs are mathematically consistent with the pricing model.
+  [ ] Disclosures are approved by finance/management.
+  [ ] Calculator is usable on mobile and keyboard-accessible.
+
+DEPENDENCIES
+  Approved lending pricing model. Do not invent rates.
+
+--------------------------------------------------------------------------------
+P0-07  APPLICATION AND ENQUIRY SUBMISSION QA
+--------------------------------------------------------------------------------
+Category:         Conversion / functional QA
+Owner:            Engineering
+Affected routes:  All enquiry modals, contact form, product CTAs
+
+IMPLEMENTATION
+  1. Exercise every CTA: header "Get estimate", product "Apply now", contact
+     form, WhatsApp button.
+  2. Verify client-side and server-side validation.
+  3. Confirm submissions persist or are delivered to the intended destination.
+  4. Add explicit success and error states.
+  5. Prevent duplicate submissions (idempotency or debounce plus server check).
+  6. Confirm users can recover from a failed submission without losing input.
+  7. Confirm the lead record contains the selected product and target amount
+     where the flow pre-fills them.
+
+ACCEPTANCE CRITERIA
+  [ ] Every CTA reaches the correct destination.
+  [ ] Required fields validate on client and server.
+  [ ] Success produces a clear confirmation.
+  [ ] Failure produces an actionable message.
+  [ ] Leads are captured reliably and are retrievable by the business.
+  [ ] Duplicate submissions are handled.
+
+NOTE
+  Lead delivery cannot be verified from the public site; test in staging with
+  production-equivalent configuration.
+
+--------------------------------------------------------------------------------
+P0-08  PRODUCT PAGE LAYOUT AND DEAD-END REPAIR
+--------------------------------------------------------------------------------
+Category:         Technical SEO / UX
+Owner:            Engineering
+Affected routes:  /products/[id]
+
+EVIDENCE
+  Product detail pages render without the site header and footer (0 occurrences
+  of the header and footer markup in the rendered HTML). Each page offers one
+  "Back to products" link and nothing else.
+
+ISSUE
+  These are the primary commercial landing pages for every loan product, yet
+  they have no navigation, no footer contact details and no onward links. That
+  both strands users and starves the pages of internal links.
+
+IMPLEMENTATION
+  1. Wrap product pages in the shared layout (SiteHeader, SiteFooter).
+  2. Add breadcrumbs: Home > Products > [Product].
+  3. Add "Related products" and links to the calculator and FAQ.
+  4. Apply the shared error/404 treatment for unknown product IDs (already
+     correct — preserve it).
+  5. Ensure metadata is generated for each product (P0-03) and that each page is
+     listed in the sitemap (P0-01).
+
+ACCEPTANCE CRITERIA
+  [ ] Header and footer are present on every product page.
+  [ ] Breadcrumbs accurately represent hierarchy.
+  [ ] No product page is a dead end.
+  [ ] Mobile navigation works on product pages.
+  [ ] Unknown product IDs still return HTTP 404.
+
+NOTE
+  Promoted from P1 in source (B): without shared layout these pages cannot
+  adequately pass link equity or convert traffic.
+
+--------------------------------------------------------------------------------
+P0-09  SEARCH-ENGINE VERIFICATION AND BASELINE CAPTURE
+--------------------------------------------------------------------------------
+Category:         Measurement / Technical SEO
+Owner:            Engineering + marketing
+Affected routes:  Domain-level
+
+EVIDENCE
+  No google-site-verification tag or verification file is present, and no
+  analytics of any kind is installed.
+
+ISSUE
+  Without verified Search Console/Bing properties there is no way to observe
+  indexing status, queries, or Core Web Vitals field data — which is precisely
+  why the issues in this document went unnoticed.
+
+IMPLEMENTATION
+  1. Verify the domain in Google Search Console (DNS TXT preferred) and in Bing
+     Webmaster Tools.
+  2. Submit the sitemap from P0-01 in both.
+  3. Capture the pre-fix baseline: indexed page count, coverage/exclusion
+     reasons, top queries, Core Web Vitals field data, and TTFB.
+  4. Record the baseline in Appendix A before any performance work begins.
+  5. Optionally enable IndexNow for faster re-crawl.
+
+ACCEPTANCE CRITERIA
+  [ ] Both properties are verified at domain level.
+  [ ] Sitemap is accepted without errors.
+  [ ] Coverage report baseline is exported and stored.
+  [ ] Baseline measurements are recorded in Appendix A.
+  [ ] Ownership is assigned and alerting for coverage errors is enabled.
+
+
+================================================================================
+4. P1 — HIGH
+================================================================================
+
+--------------------------------------------------------------------------------
+P1-01  PRODUCT DETAIL PAGE CONTENT STRUCTURE
+--------------------------------------------------------------------------------
+Category:         Content / on-page SEO
+Owner:            Content + product
+Affected routes:  /products/[id]
+
+ISSUE
+  Measured product pages contain 87–90 words: a name, a summary, amount,
+  turnaround, requirements, benefits and audience lists. There is no explanatory
+  content and no query-targeted heading.
+
+IMPLEMENTATION
+  Apply one consistent structure to every active product:
+    1. Product title and introduction
+    2. Intended borrower profile
+    3. Loan purpose
+    4. Eligibility requirements
+    5. Required documentation
+    6. Collateral requirements, where applicable
+    7. Loan amount and repayment terms
+    8. Fees and pricing disclosures
+    9. Worked repayment example
+   10. Application process
+   11. Product-specific FAQs
+   12. Relevant CTA
+  Target 400–600 words of genuinely useful copy (not padding). Lead with the
+  borrower's problem, then the mechanics, then the next step.
+
+ACCEPTANCE CRITERIA
+  [ ] Every active product page follows the approved structure.
+  [ ] Product facts are accurate and approved.
+  [ ] No unsupported financial promises are published.
+  [ ] Each page links to the calculator and the enquiry flow.
+  [ ] Copy answers the main pre-application questions.
+  [ ] Each page has a distinct primary intent (see P2-01).
+
+--------------------------------------------------------------------------------
+P1-02  HOMEPAGE AND GLOBAL ASSET OPTIMIZATION
+--------------------------------------------------------------------------------
+Category:         Performance
+Owner:            Engineering
+Affected routes:  Homepage, product pages, blog, gallery
+
+EVIDENCE
+  26.5 MB of linked assets on the homepage: ~19 MB across nine product flyer
+  PNGs (2.1–2.6 MB each), a 2.36 MB hero PNG that is explicitly preloaded as the
+  LCP candidate, and a 2.42 MB autoplay video. All images are 1536–1774 px wide.
+
+IMPLEMENTATION
+  1. Convert PNGs to WebP/AVIF; keep PNG only where transparency requires it.
+  2. Resize every image to at most 2x its largest rendered CSS size and serve
+     responsive srcsets.
+  3. Remove the hero PNG preload, or replace it with the optimized variant.
+  4. Set preload="none" on the video, add a poster image, and avoid autoplay on
+     metered connections or when prefers-reduced-data is set.
+  5. Lazy-load everything below the fold; keep only the LCP image eager.
+  6. Configure next.config.ts image formats (AVIF, WebP) if next/image is used.
+  7. Establish explicit budgets: initial transfer for the homepage under 1 MB,
+     LCP under 2.5 s on mobile, CLS under 0.1, INP under 200 ms.
+
+ACCEPTANCE CRITERIA
+  [ ] Homepage initial transfer is under the agreed budget.
+  [ ] No image exceeds 2x its displayed dimensions.
+  [ ] Below-the-fold media is lazy-loaded.
+  [ ] Hero remains visually correct at mobile and desktop widths.
+  [ ] No important content depends on video autoplay.
+  [ ] Before/after measurements are recorded in Appendix A.
+
+--------------------------------------------------------------------------------
+P1-03  IMAGE DIMENSIONS AND LAYOUT STABILITY
+--------------------------------------------------------------------------------
+Category:         Core Web Vitals (CLS)
+Owner:            Engineering
+
+EVIDENCE
+  Seven raw <img> elements, none with width/height, none using next/image.
+
+IMPLEMENTATION
+  1. Add explicit width and height (or aspect-ratio) to every image.
+  2. Migrate to next/image where the rendering context allows.
+  3. Reserve space for media containers so late-loading images cannot reflow
+     the page.
+  4. Verify hero, product cards, blog thumbnails and gallery.
+
+ACCEPTANCE CRITERIA
+  [ ] Every image has explicit dimensions or an aspect ratio.
+  [ ] No layout shift occurs during image loading.
+  [ ] CLS is measured on mobile and desktop and recorded.
+  [ ] Images remain responsive.
+
+--------------------------------------------------------------------------------
+P1-04  FONT LOADING STRATEGY
+--------------------------------------------------------------------------------
+Category:         Performance
+Owner:            Engineering
+
+EVIDENCE
+  Five Poppins weights (300, 400, 500, 600, 700) are preloaded as separate
+  woff2 files.
+
+IMPLEMENTATION
+  1. Inventory which weights are actually used above and below the fold.
+  2. Reduce to the minimum set (typically 400 and 600) or switch to the variable
+     font.
+  3. Keep subsetting to the required character set.
+  4. Use font-display: swap (next/font default) and avoid blocking preloads for
+     unused weights.
+
+ACCEPTANCE CRITERIA
+  [ ] Only necessary font files are preloaded.
+  [ ] No unused weight is requested.
+  [ ] Typography remains visually consistent.
+  [ ] Font loading introduces no significant layout shift.
+
+--------------------------------------------------------------------------------
+P1-05  RENDERING AND CACHING STRATEGY (ROUTE BY ROUTE)
+--------------------------------------------------------------------------------
+Category:         Next.js performance
+Owner:            Engineering
+
+EVIDENCE
+  export const dynamic = "force-dynamic" is set on 11 content routes. Responses
+  carry Cache-Control: private, no-cache, no-store; x-vercel-cache is MISS and
+  TTFB is 1.10 s. Meanwhile app/admin/actions.ts already calls
+  revalidatePath("/") — those calls currently have no effect because every route
+  is dynamic.
+
+IMPLEMENTATION
+  1. Audit each route and document its strategy in a table.
+  2. Public content routes (/ , /about, /products, /products/[id], /faq, /blog,
+     /blog/[slug], /gallery, /contact, /privacy, /terms) should be statically
+     rendered with periodic revalidation (for example revalidate = 300) or
+     generated on demand, so the existing revalidatePath calls become effective.
+  3. Provide generateStaticParams for product and blog detail routes.
+  4. Keep dynamic rendering for authenticated, personalized or request-dependent
+     routes (/admin, /api/*, and any form POST handlers).
+  5. Define invalidation: content edits in admin must revalidate the affected
+     paths, especially where pricing is displayed.
+  6. Do not cache pages that show user-specific or time-critical data.
+
+ACCEPTANCE CRITERIA
+  [ ] Each route has a documented rendering strategy.
+  [ ] Public content is not needlessly rendered dynamically.
+  [ ] Personalized data is never served from a shared cache.
+  [ ] TTFB is measured before and after and recorded in Appendix A.
+  [ ] No stale pricing or rate information is ever displayed.
+
+WARNING
+  Do not apply revalidate globally without reviewing route dependencies. Stale
+  financial figures are worse than a slow page.
+
+--------------------------------------------------------------------------------
+P1-06  STRUCTURED DATA (JSON-LD)
+--------------------------------------------------------------------------------
+Category:         Technical SEO
+Owner:            Engineering + content
+
+EVIDENCE
+  Zero application/ld+json blocks in the codebase or rendered output.
+
+IMPLEMENTATION
+  Evaluate and implement only where the markup matches visible content:
+    - Organization and, where accurate, FinancialService: legal name, logo,
+      address (Forest Mall, Lugogo Bypass, Kampala), telephone, openingHours,
+      areaServed: UG, sameAs (verified social profiles).
+    - BreadcrumbList on all pages with visible breadcrumbs (P0-08, P1-08).
+    - Article on blog posts: author, datePublished, dateModified (ISO 8601).
+    - LoanOrCredit / FinancialProduct on product pages: amount, currency UGX,
+      loanTerm, and offers only where figures are published on the page.
+    - FAQPage only where the answers are visible and where current search-engine
+      eligibility rules still grant rich results.
+
+ACCEPTANCE CRITERIA
+  [ ] Structured data matches visible page content exactly.
+  [ ] No fabricated ratings, reviews, prices or financial information.
+  [ ] JSON-LD validates in the Rich Results Test and Schema Markup Validator.
+  [ ] No duplicate or conflicting entities are emitted on a page.
+  [ ] Organization details are consistent with P0-05 disclosures.
+
+--------------------------------------------------------------------------------
+P1-07  ANALYTICS AND CONVERSION TRACKING
+--------------------------------------------------------------------------------
+Category:         Analytics
+Owner:            Marketing + engineering
+
+IMPLEMENTATION
+  1. Configure GA4 or an approved alternative, with consent handling where
+     required.
+  2. Track, at minimum:
+       view_product
+       calculator_start
+       calculator_complete
+       click_apply
+       click_whatsapp
+       form_start
+       form_submit
+       lead_success
+  3. Attach contextual parameters (product id/name, entry page, device class)
+     without sending personal data.
+  4. Define one conversion event per business outcome (qualified lead), not per
+     click.
+  5. If analytics or pixels are added, publish the cookie notice required by
+     P0-05.
+
+ACCEPTANCE CRITERIA
+  [ ] Events fire at the correct interaction points.
+  [ ] No duplicate event firing.
+  [ ] Conversion events are configured and tested.
+  [ ] Consent and privacy requirements are respected.
+  [ ] Events verified in the analytics debug tooling.
+
+--------------------------------------------------------------------------------
+P1-08  INTERNAL LINKING AND BREADCRUMBS
+--------------------------------------------------------------------------------
+Category:         SEO architecture
+Owner:            Engineering + content
+
+IMPLEMENTATION
+  1. Link the products hub to every product page (P0-02).
+  2. Link blog posts to the relevant product and to the calculator.
+  3. Link product pages to FAQs, calculator and related products.
+  4. Add breadcrumbs everywhere and mark them up (P1-06).
+  5. Replace generic anchors: "Read post", "View details", "Learn more" become
+     descriptive ("Read the logbook loan preparation guide").
+  6. Remove links that pass through redirects.
+  7. Prefer next/link for internal navigation so client-side transitions replace
+     full document reloads.
+
+ACCEPTANCE CRITERIA
+  [ ] No important indexable page is orphaned.
+  [ ] Internal anchors are descriptive.
+  [ ] No broken or redirected internal links remain.
+  [ ] Every page is reachable within three clicks of the homepage.
+
+--------------------------------------------------------------------------------
+P1-09  ACCESSIBILITY AND MOBILE USABILITY
+--------------------------------------------------------------------------------
+Category:         UX / accessibility
+Owner:            Engineering + design
+
+IMPLEMENTATION
+  1. Give every form control a programmatic label (inputs, selects, modal
+     fields).
+  2. Ensure full keyboard navigation, including modals and the calculator.
+  3. Provide visible focus states.
+  4. Check colour contrast against WCAG 2.1 AA (4.5:1 body text, 3:1 large
+     text and UI).
+  5. Ensure tap targets of at least 44x44 px.
+  6. Make validation and error messages understandable and announced.
+  7. Remove duplicated or misleading aria-labels on purely decorative wrappers.
+  8. Test the main flows at 320, 390 and 768 px widths.
+
+ACCEPTANCE CRITERIA
+  [ ] Core forms are keyboard accessible.
+  [ ] Inputs have programmatic labels.
+  [ ] Interactive controls have accessible names.
+  [ ] Error messages are clear and associated with their fields.
+  [ ] Main flows work at common mobile widths.
+  [ ] Automated (axe/Lighthouse) and manual checks are completed on key routes.
+
+--------------------------------------------------------------------------------
+P1-10  SECURITY AND PRIVACY REVIEW
+--------------------------------------------------------------------------------
+Category:         Security
+Owner:            Engineering
+
+IMPLEMENTATION
+  1. Validate all form input server-side.
+  2. Add spam and rate-limiting controls to enquiry endpoints.
+  3. Confirm TLS and secure transmission of personal data.
+  4. Restrict access to submitted leads.
+  5. Review document-upload handling if uploads are introduced.
+  6. Add security headers: Content-Security-Policy, X-Content-Type-Options,
+     Referrer-Policy, Permissions-Policy (HSTS is already present).
+  7. Ensure no personal data appears in client-side logs or analytics events.
+  8. Place privacy notices at the point of collection.
+
+ACCEPTANCE CRITERIA
+  [ ] Server-side validation is active on all submission endpoints.
+  [ ] Enquiry endpoints have abuse protections.
+  [ ] No sensitive data is exposed in client-side logs.
+  [ ] Lead data access is role-restricted.
+  [ ] Security headers are present on all responses.
+  [ ] Findings are documented and resolved.
+
+--------------------------------------------------------------------------------
+P1-11  COMPANY PROFILE AND TRUST CONTENT
+--------------------------------------------------------------------------------
+Category:         E-E-A-T / trust
+Owner:            Management + content
+Affected routes:  /about, /contact, footer
+
+IMPLEMENTATION
+  1. Publish verified company identity details (aligned with P0-05).
+  2. Add verified leadership information; the existing
+     public/barbara-mugeni-ceo.jpeg should be used only with consent and an
+     accurate title/bio.
+  3. Explain the lending process end to end.
+  4. Publish customer-care and complaints procedures with response expectations.
+  5. Add a location block with map, hours and the confirmed phone number.
+  6. State responsible-lending principles: affordability assessment, no
+     guarantees, consequences of missed payments.
+  7. Replace anonymous testimonials with attributed, permissioned ones — or
+     remove them. Never manufacture reviews.
+
+ACCEPTANCE CRITERIA
+  [ ] Company information is consistent across the site and the legal pages.
+  [ ] Regulatory and leadership claims are verified.
+  [ ] Contact details are functional and consistent.
+  [ ] Complaints process is clear and reachable.
+  [ ] Testimonials are genuine, attributed and approved.
+
+--------------------------------------------------------------------------------
+P1-12  SITE HYGIENE AND MARKET SIGNALS
+--------------------------------------------------------------------------------
+Category:         Technical SEO / housekeeping
+Owner:            Engineering
+
+IMPLEMENTATION
+  1. Set html lang="en-UG" to signal the Ugandan market.
+  2. Ship a complete icon set (favicon.ico, PNG icons, apple-touch-icon) and a
+     web app manifest with theme-color.
+  3. Add a branded 404 page with navigation and product links instead of the
+     default Next.js page.
+  4. Remove the x-powered-by header.
+  5. Monitor 404s and redirect legacy URLs.
+  6. Ensure every page has exactly one H1 that reflects its intent.
+
+ACCEPTANCE CRITERIA
+  [ ] lang attribute reflects the market.
+  [ ] Icons and manifest resolve without 404s.
+  [ ] Custom 404 is helpful and indexable-excluded appropriately.
+  [ ] Framework fingerprint header removed.
+  [ ] One descriptive H1 per page.
+
+
+================================================================================
+5. P2 — GROWTH
+================================================================================
+
+--------------------------------------------------------------------------------
+P2-01  KEYWORD-TO-PAGE MAPPING
+--------------------------------------------------------------------------------
+Category:         SEO strategy
+Owner:            Marketing + content
+
+IMPLEMENTATION
+  Build a documented mapping from search intent to a single page for:
+    - logbook loans in Uganda / Kampala
+    - personal loans in Uganda
+    - business loans in Uganda
+    - school fees loans
+    - working capital financing
+    - invoice and LPO financing
+    - vehicle acquisition / asset finance
+    - emergency / same-day loans
+  Assign exactly one primary intent per page and capture distinct, non-cannibal
+  supporting terms on each.
+
+ACCEPTANCE CRITERIA
+  [ ] Every target keyword group has a designated page.
+  [ ] No two pages compete for the same primary intent.
+  [ ] Mapping is documented and versioned.
+  [ ] Priorities derive from search data and actual product offerings.
+
+--------------------------------------------------------------------------------
+P2-02  PRODUCT NAMING, URL SLUGS AND ON-PAGE COPY
+--------------------------------------------------------------------------------
+Category:         Content / IA
+Owner:            Marketing + engineering
+
+EVIDENCE
+  Product pages are titled with brand/slang names only (KALEKKE KASOME, TAMBULA
+  NGA BOSS, GUMITE BUSINESS) and URLs are opaque (/products/school,
+  /products/tambula). The homepage H1 is a slogan: "When pressure rises, Pronto
+  helps you take the next step." Across 1,387 words, "Uganda" appears once.
+
+IMPLEMENTATION
+  1. Keep the brand names but pair each with a descriptive qualifier, for
+     example "Kalekke Kasome — School Fees Loan".
+  2. Use an H1 pattern of brand + product + market, for example
+     "Kalekke Kasome — School Fees Loan in Uganda".
+  3. Rename slugs to intent-bearing equivalents (/products/school-fees-loan)
+     and 301-redirect every old slug.
+  4. Rewrite title/description templates around the mapped query plus location.
+  5. Rewrite the homepage H1 to include the category and market without losing
+     the current tone; keep the emotional line as a supporting subhead.
+  6. Add the brand names as entity mentions in body copy so both the nickname
+     and the descriptive name are indexed.
+
+ACCEPTANCE CRITERIA
+  [ ] Every product has a descriptive, indexable name pairing.
+  [ ] Slug changes are covered by verified 301 redirects with no 404s.
+  [ ] Titles and descriptions match mapped intent (P2-01).
+  [ ] Homepage H1 names the category and market.
+  [ ] Old URLs are removed from the sitemap and re-submitted.
+
+--------------------------------------------------------------------------------
+P2-03  BLOG CONTENT QUALITY AND CADENCE
+--------------------------------------------------------------------------------
+Category:         Content
+Owner:            Content
+
+EVIDENCE
+  Three posts of roughly 250 words each, dated May 2026, with hotlinked
+  Unsplash images, no author attribution and no ISO dates in metadata. The index
+  headline reads "Three simple reads to get started", which advertises the
+  thinness.
+
+IMPLEMENTATION
+  1. Publish 2–4 substantial articles per month (800–1,500 words) answering
+     real borrower questions and supporting the mapped clusters.
+  2. Use real worked examples with clearly stated assumptions.
+  3. Add author attribution and credentials where appropriate.
+  4. Emit Article structured data with ISO dates (P1-06).
+  5. Replace hotlinked Unsplash images with local, optimized, correctly
+     dimensioned assets.
+  6. Deep-link each article to the relevant product page and calculator.
+  7. Refresh or retire stale posts; never leave outdated pricing or terms.
+  8. Remove the "three simple reads" framing.
+
+ACCEPTANCE CRITERIA
+  [ ] Articles provide original, accurate and useful information.
+  [ ] Financial claims are approved and unambiguous.
+  [ ] Each article links to at least one relevant product.
+  [ ] Author and publish dates are accurate and marked up.
+  [ ] No thin, duplicate or stale articles remain in the index.
+
+--------------------------------------------------------------------------------
+P2-04  FAQ EXPANSION AND PLACEHOLDER REMOVAL
+--------------------------------------------------------------------------------
+Category:         Content
+Owner:            Content + compliance
+
+EVIDENCE
+  Six FAQ items introduced as "Sample questions clients often ask first" and
+  "These sample answers", which reads as placeholder copy.
+
+IMPLEMENTATION
+  1. Remove "sample" framing and publish approved answers.
+  2. Cover: repayment, early settlement, fees and charges, eligibility,
+     documentation, collateral, missed repayments, application process and
+     complaints.
+  3. Add product-specific FAQs to product pages (P1-01).
+  4. Add FAQPage structured data where visible and eligible (P1-06).
+
+ACCEPTANCE CRITERIA
+  [ ] No sample or placeholder copy remains.
+  [ ] Answers are approved by the relevant business team.
+  [ ] Product-specific questions exist on product pages.
+  [ ] FAQ content is consistent with the calculator and legal disclosures.
+
+--------------------------------------------------------------------------------
+P2-05  LOCAL SEO
+--------------------------------------------------------------------------------
+Category:         Local search
+Owner:            Marketing
+
+IMPLEMENTATION
+  1. Verify and optimize the Google Business Profile (category, hours, photos,
+     services, confirmed phone).
+  2. Ensure consistent NAP across the site, GBP and citations — resolving the
+     two-number issue from P0-05.
+  3. Embed a map and location block on /contact.
+  4. Review and correct local directory citations.
+  5. Encourage genuine, non-incentivized reviews and respond to them.
+  6. Create local landing content only where the business genuinely serves those
+     areas; do not generate thin location pages.
+
+ACCEPTANCE CRITERIA
+  [ ] Business information is accurate and identical everywhere.
+  [ ] Google Business Profile is verified where possible.
+  [ ] Website and listings agree on name, address and phone.
+  [ ] Reviews are authentic and compliant.
+  [ ] No doorway or fake-location pages exist.
+
+--------------------------------------------------------------------------------
+P2-06  BACKLINK AND DIGITAL PR STRATEGY
+--------------------------------------------------------------------------------
+Category:         Off-page SEO
+Owner:            Marketing
+
+IMPLEMENTATION
+  Identify and pursue relevant opportunities:
+    - Ugandan business and finance directories
+    - financial-literacy and SME education partnerships
+    - local business publications and podcasts
+    - SME and trader communities
+    - industry associations relevant to licensed lending
+
+ACCEPTANCE CRITERIA
+  [ ] Links originate from relevant, credible sources.
+  [ ] No paid link schemes, PBNs or automated link spam.
+  [ ] Acquired links are documented.
+  [ ] Referral traffic and link quality are reviewed periodically.
+
+--------------------------------------------------------------------------------
+P2-07  ORGANIC CTR OPTIMIZATION
+--------------------------------------------------------------------------------
+Category:         SEO optimization
+Owner:            Marketing
+
+IMPLEMENTATION
+  1. Review Search Console query and page performance monthly.
+  2. Identify high-impression, low-CTR pages.
+  3. Iterate titles and descriptions against the matched intent.
+  4. Align snippets with the on-page answer; no clickbait or misleading claims.
+  5. Re-measure after sufficient data accumulates (typically 4–6 weeks).
+
+ACCEPTANCE CRITERIA
+  [ ] Changes are driven by Search Console data.
+  [ ] Titles accurately represent page content.
+  [ ] No misleading promotional claims.
+  [ ] CTR trends are reviewed and documented.
+
+
+================================================================================
+6. IMPLEMENTATION SEQUENCE
+================================================================================
+
+Sprint 1 — Foundation and indexing
+  P0-01  Robots.txt and sitemap
+  P0-02  Products hub
+  P0-03  Unique metadata, canonicals, social cards
+  P0-04  Hostname and redirect architecture
+  P0-09  Search-engine verification and baseline capture
+
+Sprint 2 — Trust and commercial journeys
+  P0-05  Legal, regulatory and entity disclosure
+  P0-06  Calculator pricing transparency
+  P0-07  Application and enquiry QA
+  P0-08  Product page layout and dead-end repair
+
+Sprint 3 — Performance and Core Web Vitals
+  P1-02  Homepage and global asset optimization
+  P1-03  Image dimensions and layout stability
+  P1-04  Font loading strategy
+  P1-05  Rendering and caching strategy
+
+Sprint 4 — Measurement, product depth, quality
+  P1-01  Product detail page content structure
+  P1-06  Structured data
+  P1-07  Analytics and conversion tracking
+  P1-08  Internal linking and breadcrumbs
+  P1-09  Accessibility and mobile usability
+  P1-10  Security and privacy review
+  P1-11  Company profile and trust content
+  P1-12  Site hygiene and market signals
+
+Sprint 5 — Growth (continuous)
+  P2-01  Keyword-to-page mapping
+  P2-02  Product naming, slugs and on-page copy
+  P2-03  Blog content quality and cadence
+  P2-04  FAQ expansion and placeholder removal
+  P2-05  Local SEO
+  P2-06  Backlink and digital PR strategy
+  P2-07  Organic CTR optimization
+
+  Rationale for ordering: P0-01 and P0-03 make the rest measurable and
+  crawlable; P0-09 captures the before-state before performance changes; P0-08
+  is moved into Sprint 2 because it is a commercial-page fix rather than an
+  optimization. Content depth (P1-01) follows performance so new copy is not
+  published onto a 26 MB page. Growth work (P2) is deliberately last: expanding
+  content before fixing indexing and speed wastes both effort and crawl budget.
+
+
+================================================================================
+7. DEFINITION OF DONE
+================================================================================
+
+A task is complete only when all of the following are true:
+
+  1. The code or content change is implemented.
+  2. The affected route or function is tested on staging and production.
+  3. Every acceptance criterion for the task is satisfied and recorded.
+  4. No regression is introduced into existing functionality.
+  5. Mobile and desktop behaviour are verified where applicable.
+  6. Relevant SEO metadata is validated in the rendered HTML.
+  7. Before/after measurements are recorded in Appendix A for performance,
+     rendering and rendering-adjacent tasks.
+  8. Any legal, financial or regulatory claim carries documented approval.
+  9. The change is logged in the implementation tracker with its task ID.
+
+
+================================================================================
+8. FINAL QA CHECKLIST
+================================================================================
+
+TECHNICAL SEO
+  [ ] /robots.txt returns HTTP 200.
+  [ ] /sitemap.xml returns HTTP 200 and valid XML.
+  [ ] Sitemap contains only canonical, indexable URLs.
+  [ ] Every sitemap URL returns HTTP 200.
+  [ ] /products returns HTTP 200.
+  [ ] Every indexable page has a unique title.
+  [ ] Every indexable page has a unique meta description.
+  [ ] Canonical URLs are absolute, self-referencing and on the preferred host.
+  [ ] Redirect chains are eliminated (one hop maximum).
+  [ ] No broken internal links remain.
+  [ ] Structured data validates and matches visible content.
+  [ ] No page inherits unintended generic metadata.
+  [ ] Exactly one descriptive H1 per page.
+
+PERFORMANCE
+  [ ] Images are converted and right-sized.
+  [ ] Every image has explicit dimensions or aspect ratio.
+  [ ] Unnecessary font preloads are removed.
+  [ ] Video does not autoplay 2+ MB on metered connections.
+  [ ] Rendering strategy is documented per route.
+  [ ] Homepage initial transfer meets the agreed budget.
+  [ ] TTFB and Core Web Vitals are measured before and after.
+
+TRUST AND COMPLIANCE
+  [ ] Legal placeholders are removed from /privacy and /terms.
+  [ ] Legal entity name and registration are verified.
+  [ ] Regulatory/licence disclosures are verified (not inferred).
+  [ ] Privacy Policy is complete, including controller and contact.
+  [ ] Terms are complete and accurate.
+  [ ] Calculator pricing is transparent and approved.
+  [ ] Testimonials are authentic and approved, or removed.
+  [ ] Complaints process is published.
+  [ ] Phone number is consistent across site, legal pages and WhatsApp.
+
+CONVERSION AND UX
+  [ ] Every product CTA works.
+  [ ] Forms validate correctly on client and server.
+  [ ] Successful submissions are confirmed to the user.
+  [ ] Leads are captured reliably and retrievable.
+  [ ] Duplicate submissions are handled.
+  [ ] Calculator works on mobile and by keyboard.
+  [ ] WhatsApp link works and uses the confirmed number.
+  [ ] Mobile navigation works on every page type.
+  [ ] Accessibility checks are completed on key routes.
+
+ANALYTICS
+  [ ] Analytics is installed with consent handling.
+  [ ] Conversion events are tested.
+  [ ] Search Console is verified.
+  [ ] Bing Webmaster Tools is verified.
+  [ ] Organic landing pages are tracked.
+  [ ] Qualified-lead measurement is defined.
+
+
+================================================================================
+9. CONSTRAINTS, DEPENDENCIES AND LIMITS
+================================================================================
+
+  1. Verify all findings against the current production site and repository
+     before making changes; this document reflects 13 December 2026.
+  2. Regulatory requirements must be confirmed by qualified personnel. Do not
+     infer licensing status or regulator names.
+  3. Caching must be route-specific. Never place personalized or
+     time-critical financial data in a shared cache.
+  4. Do not add schema markup for information that is not visible and accurate.
+  5. Do not manufacture testimonials, reviews, ratings or customer details.
+  6. Do not create keyword pages that misrepresent products or coverage.
+  7. Performance targets should ultimately be evaluated on real-user data, not
+     only synthetic lab runs.
+  8. Rankings are not guaranteed by implementing technical SEO
+     recommendations; this backlog removes obstacles and improves quality, it
+     does not buy position.
+  9. Legally required disclosures (P0-05) and pricing (P0-06) are hard
+     dependencies for the growth work; publishing more content around unverified
+     claims increases risk rather than reducing it.
+ 10. Where the diagnostic audit and the client backlog disagreed on priority,
+     this document follows the sequencing in Section 6 and notes the change in
+     Appendix B.
+
+
+================================================================================
+APPENDIX A — BASELINE MEASUREMENT RECORD
+================================================================================
+
+Record the "before" column on 13 December 2026 and the "after" column at
+release. Re-measure on the same device/network profile and record the date.
+
+  METRIC                          BEFORE        AFTER     DATE / NOTES
+  ------------------------------  ------------  --------  -----------------
+  robots.txt status               404
+  sitemap.xml status              404
+  /products status                404
+  Indexed pages (Google)          unknown*
+  Indexed pages (Bing)            0
+  Unique titles                   1 of 12
+  Unique descriptions             1 of 12
+  Canonical tags                  0 of 12
+  JSON-LD blocks                  0
+  Homepage HTML (raw / gzip)      137,686 B / ~21 KB
+  Homepage linked assets          26.5 MB
+  Product flyer images            ~19 MB (9 files)
+  Hero image (preloaded)          2.36 MB
+  Hero video                      2.42 MB
+  JavaScript                      653 KB
+  CSS                             55 KB
+  TTFB                            1.10 s
+  Total load (cold)               1.73 s
+  Cache-Control on HTML           private, no-store
+  Poppins weights preloaded       5
+  Images without dimensions       7 of 7
+  Homepage word count             1,387
+  Product page word count         87–90
+  Blog posts                      3 (≈250 words each)
+
+  * Verify with Search Console once P0-09 is complete.
+
+  MEASUREMENT METHOD
+    curl -sI for statuses and headers; curl timing for TTFB/total; mirrored
+    asset sizes from the rendered homepage; rendered-HTML parsing for head tags,
+    image attributes and headings. Repeat on a 4G-throttled mobile profile for
+    Core Web Vitals field comparison.
+
+
+================================================================================
+APPENDIX B — TRACEABILITY TO SOURCE REPORTS
+================================================================================
+
+  Merged task   Source (A) diagnostic          Source (B) backlog
+  ------------  -----------------------------  ---------------------------
+  P0-01         §1 crawl/index                 P0-01
+  P0-02         §1 /products 404               P0-02
+  P0-03         §2 metadata                    P0-03
+  P0-04         §1 redirect chain              P0-04
+  P0-05         §7 E-E-A-T                     P0-05
+  P0-06         —                              P0-06
+  P0-07         —                              P0-07
+  P0-08         §1 product dead ends           P1-02 (promoted to P0)
+  P0-09         §8 measurement                 added (elevated from notes)
+  P1-01         §4 product copy                P1-01
+  P1-02         §3 asset weight                P1-03
+  P1-03         §3 image dimensions            P1-04
+  P1-04         §3 fonts                       P1-05
+  P1-05         §3 force-dynamic               P1-06
+  P1-06         §5 structured data             P1-07
+  P1-07         §8 analytics                   P1-08
+  P1-08         §1 internal linking            P1-09
+  P1-09         —                              P1-10
+  P1-10         —                              P1-11, plus header findings
+  P1-11         §7 trust content               P1-12
+  P1-12         §6 local signals, §1 hygiene   added
+  P2-01         §4 keyword strategy            P2-01
+  P2-02         §4 naming and slugs            added
+  P2-03         §4 blog                        P2-02
+  P2-04         §4 FAQ placeholders            P2-03
+  P2-05         §6 local SEO                   P2-04
+  P2-06         —                              P2-05
+  P2-07         —                              P2-06
+
+  UNIQUE CONTRIBUTIONS PRESERVED FROM SOURCE (A)
+    Measured baselines (26.5 MB, TTFB, asset weights, word counts), product-page
+    layout dead ends, two-number NAP conflict, unfilled privacy placeholder,
+    README of what already works, and the "measure first" sequencing argument.
+
+  UNIQUE CONTRIBUTIONS PRESERVED FROM SOURCE (B)
+    Compliance workflow and sign-off, calculator pricing transparency, form and
+    lead QA, product-page content template, accessibility, security headers and
+    privacy review, analytics event model, keyword mapping, backlinks, CTR
+    programme, sprint plan, definition of done and QA checklist.
+
+
+================================================================================
+END OF DOCUMENT
+================================================================================

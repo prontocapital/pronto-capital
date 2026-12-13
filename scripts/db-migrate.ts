@@ -138,6 +138,26 @@ async function migrate() {
     )
   `);
 
+  await query(`
+    create table if not exists public.enquiries (
+      id serial primary key,
+      name text not null,
+      email text not null,
+      phone text,
+      loan_type text,
+      target_amount double precision,
+      repayment_period text,
+      message text,
+      page_context text,
+      status text not null default 'new',
+      created_at timestamptz not null default now()
+    )
+  `);
+
+  await query(
+    "create index if not exists enquiries_created_at_idx on public.enquiries (created_at desc)"
+  );
+
   await query(
     "alter table public.loan_settings add column if not exists administration_fee_rate double precision not null default 2"
   );

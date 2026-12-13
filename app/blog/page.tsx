@@ -1,8 +1,16 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getBlogPosts } from "@/lib/website-content";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Borrowing and Business Insights",
+  description:
+    "Practical guides on preparing for a logbook loan, using working capital well and making confident borrowing decisions in Uganda.",
+  path: "/blog"
+});
 
 export default async function BlogPage() {
   const blogPosts = await getBlogPosts();

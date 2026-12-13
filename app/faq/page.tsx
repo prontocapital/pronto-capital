@@ -2,8 +2,16 @@ import { EnquiryModalTrigger } from "@/components/enquiry-modal-trigger";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getFaqItems } from "@/lib/website-content";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Loan FAQs — Documents, Repayment and Eligibility",
+  description:
+    "Answers to common questions about logbook-secured loans in Uganda: required documents, security, calculator estimates, approval checks, fees and repayment.",
+  path: "/faq"
+});
 
 export default async function FaqPage() {
   const faqItems = await getFaqItems();

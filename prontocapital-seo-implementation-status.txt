@@ -1,0 +1,185 @@
+PRONTO CAPITAL — SEO REMEDIATION IMPLEMENTATION STATUS
+================================================================================
+Date:          13 December 2026
+Repository:    /Users/mac/pronto-capital (Next.js 16 / App Router)
+Reference:     prontocapital-seo-audit-and-backlog.txt (task IDs P0-01…P2-07)
+Build status:  PASS (`npm run lint`: 0 errors, 8 warnings; `npm run build`: PASS)
+
+This file records what was implemented in the working tree. Nothing has been
+committed or deployed. The authoritative requirements remain in
+prontocapital-seo-audit-and-backlog.txt.
+
+--------------------------------------------------------------------------------
+1. COMPLETED IN CODE
+--------------------------------------------------------------------------------
+
+P0-01  ROBOTS.TXT AND SITEMAP — DONE
+  * Added app/robots.ts: allows public pages, disallows /admin, /admin/, /api/,
+    declares the sitemap and canonical host.
+  * Added app/sitemap.ts: static routes plus every product and blog post,
+    generated from content storage with a safe fallback if the DB is down.
+  * Revalidates hourly. Verified live output:
+      /robots.txt   -> correct rules + sitemap
+      /sitemap.xml  -> 9 static URLs, 9 product URLs, blog URLs
+
+P0-02  PRODUCTS HUB AND COMMERCIAL NAVIGATION — DONE
+  * Added app/products/page.tsx (previously 404): hero, 9-product grid with
+    amount/turnaround/audience facts, calculator and FAQ links.
+  * Header "Products" now points to /products (not /#products).
+  * Footer now links Products, Loan Calculator, FAQ, Blog, Contact.
+
+P0-03  UNIQUE METADATA, CANONICALS, SOCIAL CARDS — DONE
+  * Added lib/seo.ts with pageMetadata() for canonical, Open Graph, Twitter.
+  * Root layout: metadataBase, title template "%s | Pronto Capital",
+    default OG/Twitter, lang="en-UG".
+  * Unique title/description/canonical added to: home, about, faq, contact,
+    gallery, blog, blog detail, products, product detail, privacy, terms.
+  * Homepage title is explicitly branded because Next.js does not apply the
+    root template to the root page segment.
+  * Verified live: every route emits a unique <title>, canonical and OG/Twitter.
+  * Added app/og/route.tsx, which renders the 1200x630 share image at /og with
+    next/og. Verified: HTTP 200, image/png, 1200x630, ~90 KB.
+    Every page now points og:image / twitter:image at https://www.prontocapital.ug/og.
+    TODO(P0-03): swap in a final designed asset or per-product images if desired.
+
+P0-07  APPLICATION AND ENQUIRY SUBMISSION QA — DONE (core defect fixed)
+  * Root cause: the public form posted Netlify Forms markup to "/" on Vercel.
+    It returned 200 and showed success while discarding every lead.
+  * Added public.enquiries table + index in scripts/db-migrate.ts.
+  * Added lib/enquiries.ts (createEnquiry, listEnquiries).
+  * Added app/api/enquiry/route.ts: JSON or form posts, field validation,
+    honeypot, best-effort IP rate limit (5 / 10 min), 503 on DB failure.
+  * Rewrote components/enquiry-form.tsx to POST JSON to /api/enquiry with
+    double-submit guard, preserved input on failure, honest error copy,
+    disabled "Enquiry sent" state on success, and slider reset.
+  * Added app/admin/enquiries/page.tsx lead inbox plus table CSS.
+  * Verified: invalid payload -> 400 with message; honeypot -> silent 201.
+
+P0-08  PRODUCT PAGE LAYOUT AND DEAD-END REPAIR — DONE
+  * Rewrote app/products/[id]/page.tsx: SiteHeader/SiteFooter, breadcrumbs,
+    at-a-glance facts, requirements, benefits, audience, related products,
+    calculator/FAQ links, generateMetadata.
+  * Unknown product IDs still return HTTP 404 (verified).
+  * Added .breadcrumbs, .product-detail-nav-footer CSS.
+
+P0-06  CALCULATOR PRICING TRANSPARENCY — CODE DONE, FINANCE SIGN-OFF PENDING
+  * Added upfront-deduction breakdown with per-line charges and cash disbursed.
+  * Added estimated interest charge and total cost of borrowing.
+  * Rewrote the disclosure note: distinguishes upfront deductions, monthly
+    recurring fees and interest; directs borrowers to request a settlement
+    figure before early repayment.
+  * NOT DONE (needs approved policy): a representative worked example, formal
+    early-settlement terms, and confirmation that formulas match finance policy.
+
+P0-05  LEGAL, REGULATORY AND ENTITY DISCLOSURE — PARTIAL
+  * Removed visible "template / insert here / final production version"
+    placeholder sentences from privacy and terms.
+  * Replaced them with accurate, non-committal wording and code comments
+    marked TODO(P0-05).
+  * Added "Children" policy wording based on legal eligibility, and a
+    privacy-contact section pointing to the Contact page.
+  * NOT DONE: verified legal entity name, registration number, UMRA licence
+    number, licensed address, customer-care hours, DPO/privacy contact, and
+    resolution of the two-phone-number conflict.
+
+P1-12  BRANDED 404 — DONE (early)
+  * Added app/not-found.tsx with 404 messaging, recovery links and CSS.
+  * Verified unknown URLs return HTTP 404 with the branded page.
+
+--------------------------------------------------------------------------------
+2. FILES CREATED
+--------------------------------------------------------------------------------
+  lib/seo.ts
+  lib/enquiries.ts
+  app/robots.ts
+  app/sitemap.ts
+  app/products/page.tsx
+  app/api/enquiry/route.ts
+  app/admin/enquiries/page.tsx
+  app/not-found.tsx
+  app/og/route.tsx
+  vercel.json
+
+--------------------------------------------------------------------------------
+3. FILES MODIFIED
+--------------------------------------------------------------------------------
+  app/layout.tsx
+  app/page.tsx
+  app/about/page.tsx
+  app/faq/page.tsx
+  app/contact/page.tsx
+  app/gallery/page.tsx
+  app/blog/page.tsx
+  app/blog/[slug]/page.tsx
+  app/products/[id]/page.tsx
+  app/privacy/page.tsx
+  app/terms/page.tsx
+  app/globals.css
+  components/enquiry-form.tsx
+  components/loan-calculator.tsx
+  components/site-header.tsx
+  components/site-footer.tsx
+  scripts/db-migrate.ts
+
+--------------------------------------------------------------------------------
+4. REQUIRED BEFORE DEPLOYMENT
+--------------------------------------------------------------------------------
+  [ ] Run `npm run db:migrate` against production/staging with DATABASE_URL set,
+      so public.enquiries exists. Without it, submissions return a clean 503.
+  [ ] Confirm INFO email inbox is monitored, or change the error fallback copy.
+  [ ] P0-04: a vercel.json fallback now redirects the apex host to www in one
+      rule, but Vercel's own HTTP->HTTPS redirect may still run first. After the
+      next deploy, re-check with:
+        curl -sI http://prontocapital.ug | grep -i '^HTTP/\\|^location:'
+        curl -sI https://prontocapital.ug | grep -i '^HTTP/\\|^location:'
+      If two hops remain, add a DNS/edge single-redirect rule (e.g. Cloudflare)
+      or set www as the primary domain in Vercel.
+  [ ] P0-09: verify the domain in Google Search Console and Bing Webmaster
+      Tools (DNS TXT preferred), then submit /sitemap.xml. Capture the baseline.
+  [ ] Re-scrape the share preview in Facebook/LinkedIn/X after deploy, since
+      those platforms cache the previous image.
+  [ ] Finance/management sign-off on calculator rates and disclosures (P0-06).
+  [ ] Legal sign-off on privacy/terms and provision of P0-05 facts.
+
+--------------------------------------------------------------------------------
+5. BUSINESS / LEGAL FACTS STILL NEEDED (P0-05)
+--------------------------------------------------------------------------------
+  1. Registered legal entity name and company registration number.
+  2. UMRA licence number and licence category/status.
+  3. Licensed physical address (is Forest Mall the licensed address?).
+  4. Confirmed official phone number — the site currently shows
+     +256 761 749 762 in the footer/contact page but +256 772 919 995 in the
+     WhatsApp button. Which is correct?
+  5. Customer-care hours.
+  6. Named Data Protection Officer or privacy contact (name, email, phone).
+  7. Confirmation that info@prontocapital.ug is actively monitored.
+
+--------------------------------------------------------------------------------
+6. VERIFICATION EVIDENCE (local production build, port 4312)
+--------------------------------------------------------------------------------
+  Route                          Status   Title / note
+  -----------------------------  -------  ----------------------------------
+  /                              200      Pronto Capital | Logbook-Secured…
+  /products                      200      Loan Products — … | Pronto Capital
+  /products/express              200      Emergency Express — Quick Loan…
+  /about /faq /contact           200      unique title + canonical
+  /gallery /privacy /terms       200      unique title + canonical
+  /blog                          200      unique title + canonical
+  /blog/how-to-prepare-…         200      unique title + canonical + OG image
+  /robots.txt                    200      rules + sitemap
+  /sitemap.xml                   200      static + product + blog URLs
+  /does-not-exist                404      branded not-found page
+  POST /api/enquiry (invalid)    400      actionable validation error
+  POST /api/enquiry (honeypot)   201      silently accepted
+
+  Build output confirms /robots.txt and /sitemap.xml are prerendered with a
+  1-hour revalidate window.
+
+--------------------------------------------------------------------------------
+7. KNOWN WARNINGS (non-blocking)
+--------------------------------------------------------------------------------
+  * 7 ESLint warnings for <img> usage — image optimisation (next/image,
+    responsive sizes, modern formats) is P1 performance work, not P0.
+  * Next.js warns that the "middleware" file convention is deprecated in
+    favour of "proxy". Pre-existing and unrelated to this change set.
+  * All public pages still use force-dynamic; caching work is P1-05.

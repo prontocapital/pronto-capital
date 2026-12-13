@@ -9,8 +9,16 @@ import { getCharges } from "@/lib/charges";
 import { getLoanSettings } from "@/lib/loan-settings";
 import { getSiteCopy } from "@/lib/site-copy";
 import { getLoanProducts } from "@/lib/website-content";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Pronto Capital | Logbook-Secured Loans in Uganda",
+  description:
+    "Logbook-secured loans for school fees, business stock, emergencies, transport and home improvements in Kampala. Check indicative cash received and monthly repayment before you apply.",
+  path: "/"
+});
 
 const proofStats = [
   {

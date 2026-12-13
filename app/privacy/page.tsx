@@ -1,8 +1,16 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getSiteCopy } from "@/lib/site-copy";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Privacy Policy",
+  description:
+    "How Pronto Capital collects, uses, stores, shares and protects personal data submitted through this website, calculators and enquiry forms.",
+  path: "/privacy"
+});
 
 const effectiveDate = "18 May 2026";
 
@@ -11,7 +19,9 @@ const privacySections = [
     title: "1. Who we are",
     body: [
       "This Privacy Policy explains how Pronto Capital collects, uses, stores, shares, and protects personal data obtained through this website, online forms, calculators, customer-support channels, and any linked digital application process.",
-      "The final published production version should insert the confirmed physical address, principal email address, main phone number, and privacy or Data Protection Officer contact details."
+      // TODO(P0-05): insert verified legal entity name, registration/licence number,
+      // Data Protection Officer contact and confirmed customer-care hours.
+      "Our current office address and contact details are published on the Contact page of this website."
     ]
   },
   {
@@ -99,13 +109,14 @@ const privacySections = [
   {
     title: "14. Cookies and similar technologies",
     body: [
-      "Where the website uses cookies, analytics, pixels, software development kits, embedded videos, chatbot tools, or similar technologies, Pronto Capital should disclose what tools are used, what data they collect, the purpose, whether they are strictly necessary or optional, whether third parties receive data, how long they remain active, and how a user can manage preferences."
+      "Where the website uses cookies, analytics, pixels, software development kits, embedded videos, chatbot tools, or similar technologies, this section will explain what tools are used, what data they collect, the purpose, whether they are strictly necessary or optional, whether third parties receive data, how long they remain active, and how a user can manage preferences."
     ]
   },
   {
     title: "15. Children",
     body: [
-      "If the website is not intended for persons under eighteen years of age, that position should be clearly stated. If any service could involve minors, the lawful parental or guardian consent and verification wording required for the use case should be inserted."
+      "Pronto Capital's lending products are available only to borrowers who meet the legal age and eligibility requirements under Ugandan law, and this website is not directed at children.",
+      "If you believe a child has provided personal data through this website, please contact us so that we can review the matter and delete the information where appropriate."
     ]
   },
   {
@@ -129,7 +140,9 @@ const privacySections = [
   {
     title: "19. Contact us",
     body: [
-      "Privacy contact or Data Protection Officer details, email address, telephone number, and physical address should be inserted here in the final published version once confirmed."
+      // TODO(P0-05): add the named Data Protection Officer and direct privacy contact once confirmed.
+      "For privacy questions, access or correction requests, or complaints about how personal data is handled, please use the contact details published on our Contact page, including our email address and Kampala office location.",
+      "We will review your request and respond within the timelines required by applicable Uganda data-protection law."
     ]
   }
 ];
@@ -157,9 +170,8 @@ export default async function PrivacyPage() {
             <span className="trust-label">Effective date</span>
             <strong>{effectiveDate}</strong>
             <p className="feature-copy">
-              This page is based on the Pronto Capital Website Terms and Privacy Template. Any
-              final production version should replace outstanding privacy, legal, and contact
-              placeholders with confirmed business details.
+              This policy explains how we handle personal data across our website, calculators and
+              enquiry forms. It should be read together with our Website Terms and Conditions.
             </p>
           </div>
         </div>

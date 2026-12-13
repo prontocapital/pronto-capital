@@ -23,8 +23,10 @@ export function SiteFooter() {
           <h3 className="footer-title">Explore</h3>
           <div className="footer-links">
             <a href="/about">About</a>
-            <a href="/#products">Products</a>
+            <a href="/products">Products</a>
             <a href="/#calculator">Loan Calculator</a>
+            <a href="/faq">FAQ</a>
+            <a href="/blog">Blog</a>
             <a href="/contact">Contact</a>
             <a href="/terms">Terms</a>
             <a href="/privacy">Privacy</a>

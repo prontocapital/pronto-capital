@@ -2,6 +2,14 @@ import Image from "next/image";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getFaqItems } from "@/lib/website-content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "About Us — Short-Term Lending in Uganda",
+  description:
+    "Pronto Capital provides short-term, logbook-secured personal and business lending in Kampala, with clear indicative pricing, practical guidance and responsible approval checks.",
+  path: "/about"
+});
 
 const values = [
   {

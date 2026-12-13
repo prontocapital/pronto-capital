@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "prontocapital.ug"
+        }
+      ],
+      "destination": "https://www.prontocapital.ug/$1",
+      "permanent": true
+    }
+  ]
+}

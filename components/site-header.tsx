@@ -39,7 +39,7 @@ export function SiteHeader() {
           <a href="/about" onClick={closeMenu}>
             About
           </a>
-          <a href="/#products" onClick={closeMenu}>
+          <a href="/products" onClick={closeMenu}>
             Products
           </a>
           <a href="/#process" onClick={closeMenu}>

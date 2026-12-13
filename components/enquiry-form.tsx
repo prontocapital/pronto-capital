@@ -30,6 +30,9 @@ export function EnquiryForm({
   lockLoanType = false
 }: EnquiryFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState(
+    "Submission failed. Please try again in a moment or email info@prontocapital.ug."
+  );
   const [loanTypes, setLoanTypes] = useState<string[]>(
     defaults?.loanType ? [defaults.loanType] : []
   );
@@ -77,32 +80,44 @@ export function EnquiryForm({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (status === "submitting" || status === "success") return;
+
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const payload = new URLSearchParams();
-
-    for (const [key, value] of formData.entries()) {
-      payload.append(key, String(value));
-    }
+    const payload = Object.fromEntries(formData.entries());
 
     setStatus("submitting");
 
     try {
-      const response = await fetch("/", {
+      const response = await fetch("/api/enquiry", {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
+          "Content-Type": "application/json"
         },
-        body: payload.toString()
+        body: JSON.stringify(payload)
       });
 
-      if (!response.ok) {
-        throw new Error(`Submission failed with status ${response.status}`);
+      const result = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !result.ok) {
+        setErrorMessage(
+          result.error ??
+            "Submission failed. Please try again in a moment or email info@prontocapital.ug."
+        );
+        setStatus("error");
+        return;
       }
 
       form.reset();
+      setSelectedAmount(initialAmount);
       setStatus("success");
     } catch {
+      setErrorMessage(
+        "Submission failed. Please try again in a moment or email info@prontocapital.ug."
+      );
       setStatus("error");
     }
   }
@@ -112,9 +127,7 @@ export function EnquiryForm({
       className={`panel enquiry-form${className ? ` ${className}` : ""}`}
       name="pronto-enquiry"
       method="POST"
-      action="/contact"
-      data-netlify="true"
-      netlify-honeypot="bot-field"
+      action="/api/enquiry"
       onSubmit={handleSubmit}
     >
       <input type="hidden" name="form-name" value="pronto-enquiry" />
@@ -220,13 +233,15 @@ export function EnquiryForm({
             </p>
           ) : null}
           {status === "error" ? (
-            <p className="form-feedback form-feedback-error">
-              Submission failed. Please try again in a moment or use the email contact option.
-            </p>
+            <p className="form-feedback form-feedback-error">{errorMessage}</p>
           ) : null}
         </div>
-        <button type="submit" className="button">
-          {status === "submitting" ? "Sending..." : submitLabel}
+        <button
+          type="submit"
+          className="button"
+          disabled={status === "submitting" || status === "success"}
+        >
+          {status === "submitting" ? "Sending..." : status === "success" ? "Enquiry sent" : submitLabel}
         </button>
       </div>
     </form>

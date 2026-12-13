@@ -1,0 +1,395 @@
+================================================================================
+DEEP SEO ANALYSIS — prontocapital.ug
+Prepared: 13 December 2026
+Scope: live site (HTML, headers, robots/sitemap, asset weights) + source code in
+       the prontocapital.ug Next.js repository
+================================================================================
+
+VERDICT
+
+This is a well-built Next.js site that is almost completely invisible in search.
+The design, copy quality and technical foundation are good — but the SEO layer
+(metadata, crawl infrastructure, structured data, performance, content
+targeting) is essentially missing. It is not "under-optimized"; large parts were
+never implemented.
+
+AREA SUMMARY
+
+  Area                    State       Notes
+  ----------------------  ----------  ------------------------------------------
+  Crawl infrastructure    CRITICAL    robots.txt and sitemap.xml both 404
+  On-page metadata        CRITICAL    Every page has the same title/description
+  Content / keywords      WEAK        Slogan H1s, 87-word product pages
+  Performance / CWV       CRITICAL    26.5 MB of assets on the homepage
+  Structured data         CRITICAL    Zero JSON-LD anywhere
+  Local SEO               WEAK        NAP buried in footer only
+  E-E-A-T (YMYL finance)  WEAK        No licence, registration or team disclosure
+  Measurement             CRITICAL    No analytics, no Search Console verification
+
+
+--------------------------------------------------------------------------------
+1. CRITICAL: THE SITE IS NOT RELIABLY INDEXABLE
+--------------------------------------------------------------------------------
+
+robots.txt -> 404.   sitemap.xml -> 404.
+
+  GET https://www.prontocapital.ug/robots.txt    -> 404
+  GET https://www.prontocapital.ug/sitemap.xml   -> 404
+
+There is no app/robots.ts or app/sitemap.ts in the repository. Without a
+sitemap, discovery depends entirely on internal links, and the admin/API routes
+are crawlable by default.
+
+Evidence this is hurting: Bing returns zero results for site:prontocapital.ug —
+the domain appears unindexed there. Search Console likely tells the same story
+(see section 7).
+
+Other crawl issues:
+
+  - /products 404s while /products/express, /products/personal, etc. all work.
+    Anyone or anything that trims the URL hits a dead end. There is no product
+    hub page.
+
+  - Product detail pages are dead ends. They render WITHOUT the header and
+    footer (topbar count: 0, site-footer count: 0). No nav, no related
+    products, no breadcrumbs — one "Back to products" link. These are the money
+    pages and they are stranded.
+
+  - No canonical tags on any page (0 of 12 pages checked).
+
+  - Two-hop redirect:
+        http://prontocapital.ug -> 308 -> https://prontocapital.ug
+                                -> 308 -> https://www.prontocapital.ug
+    Collapse to a single hop.
+
+  - x-powered-by: Next.js header leaks the stack (low priority, but free to
+    remove).
+
+
+--------------------------------------------------------------------------------
+2. CRITICAL: EVERY PAGE SHARES ONE TITLE TAG
+--------------------------------------------------------------------------------
+
+This is the single most damaging on-page issue. All of these return
+<title>Pronto Capital</title> and the identical 190-character description:
+
+  / , /about , /faq , /gallery , /blog , /contact , /products/express ,
+  /products/personal , /privacy , /terms
+
+  // app/layout.tsx — the only metadata in the entire codebase
+  export const metadata: Metadata = {
+    title: "Pronto Capital",
+    description: "Pronto Capital offers structured logbook-secured personal and
+      business loans with transparent indicative pricing, rapid turnaround, and
+      a client-facing eligibility calculator."
+  };
+
+A grep confirms: ONE export const metadata in the whole application. No
+generateMetadata, no alternates, no openGraph, no twitter, no metadataBase.
+
+Consequences:
+
+  - Zero keyword targeting. Nobody searches "Pronto Capital" (there is no brand
+    demand yet). Nothing targets "logbook loan Uganda", "school fees loan
+    Kampala", etc.
+
+  - Google will treat the pages as near-duplicates of one another and pick or
+    rewrite titles arbitrarily.
+
+  - No social cards. Links shared on WhatsApp (the primary CTA channel) render
+    as bare text — no image, no headline.
+
+FIX
+
+Add metadataBase + title.template in app/layout.tsx, then per-page metadata /
+generateMetadata.
+
+  // app/layout.tsx
+  export const metadata: Metadata = {
+    metadataBase: new URL("https://www.prontocapital.ug"),
+    title: {
+      default: "Pronto Capital | Logbook-Secured Loans in Uganda",
+      template: "%s | Pronto Capital"
+    },
+    description: "Logbook-secured personal and business loans in Kampala,
+      Uganda. See indicative pricing and repayment before you apply.",
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "en_UG",
+      siteName: "Pronto Capital",
+      images: ["/og-home.jpg"]
+    },
+    twitter: { card: "summary_large_image" },
+    robots: { index: true, follow: true }
+  };
+
+  // app/products/[id]/page.tsx
+  export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { id } = await params;
+    const product = (await getLoanProducts()).find(p => p.id === id);
+    if (!product) return {};
+    return {
+      title: `${product.name} — ${product.seoTitle}`,
+      description: product.seoDescription,
+      alternates: { canonical: `/products/${id}` },
+      openGraph: { images: [product.flyerImage] }
+    };
+  }
+
+Apply the same pattern to /about, /faq, /contact, /blog, /blog/[slug],
+/privacy, /terms and /gallery.
+
+
+--------------------------------------------------------------------------------
+3. CRITICAL: PERFORMANCE — 26.5 MB OF ASSETS ON THE HOMEPAGE
+--------------------------------------------------------------------------------
+
+Every asset linked from the rendered homepage was measured:
+
+  Asset                          Weight
+  -----------------------------  ---------------------------------------
+  9 product flyer PNGs           ~19 MB   (2.1–2.6 MB each)
+  Hero PNG (preloaded as LCP)      2.36 MB
+  Autoplay hero video              2.42 MB
+  JS (10 chunks)                  653 KB
+  CSS                              55 KB
+  -----------------------------  ---------------------------------------
+  TOTAL                         26.5 MB
+
+Supporting numbers:
+
+  - Hero image is a 1536–1774 px wide PNG. On a 390 px phone that is roughly
+    4x the needed resolution, in the worst possible format.
+
+  - <link rel="preload" href="/hero-uganda-home-lending.png" as="image">
+    You preload a 2.4 MB PNG as the LCP candidate. This alone will fail LCP on
+    mobile.
+
+  - Video is autoPlay muted loop with preload="metadata" — still downloads
+    2.4 MB of data on mobile connections.
+
+  - No next/image anywhere. All 7 <img> usages are raw tags with NO
+    width/height, which guarantees CLS. (about/page.tsx imports Image but does
+    not use it.)
+
+  - 5 Poppins weights (300–700) preloaded = 5 font files blocking render.
+
+  - x-vercel-cache: MISS, cache-control: private, no-cache, no-store,
+    TTFB 1.10 s, total 1.73 s — a fully server-rendered page on every request.
+
+Root cause: export const dynamic = "force-dynamic" is on all 11 content pages.
+Notably, app/admin/actions.ts already calls revalidatePath("/") — those calls do
+nothing right now because every route is dynamic. ISR was clearly intended and
+has been accidentally disabled.
+
+FIX
+
+  1. Replace force-dynamic with: export const revalidate = 300
+     (keeps admin edits working via the existing revalidatePath calls, and
+     restores CDN caching).
+  2. Convert all <img> to next/image with width/height, sizes, and priority
+     only on the hero.
+  3. Convert hero/product PNGs to WebP/AVIF (2.4 MB -> ~150 KB each; expect
+     ~19 MB -> ~1.5 MB).
+  4. Remove the hero PNG preload, or preload the optimized version instead.
+  5. Set preload="none" on the video and add a poster image; skip autoplay on
+     mobile or on prefers-reduced-data.
+  6. Trim Poppins to 2 weights (400, 600) or use the variable font.
+  7. Add images: { formats: ["image/avif", "image/webp"] } to next.config.ts.
+
+
+--------------------------------------------------------------------------------
+4. CONTENT & KEYWORD STRATEGY
+--------------------------------------------------------------------------------
+
+The writing is genuinely good — but it is written for humans who already found
+the site, not for people searching.
+
+  - Homepage H1: "When pressure rises, Pronto helps you take the next step."
+    Evocative, zero search intent. Across 1,387 words, "Uganda" appears once,
+    "Kampala" once, "logbook" 3x, "secured" 0x.
+
+  - Product pages are 87–90 words of real text. Each has one H1 and no
+    descriptive body copy.
+
+  - Product names are slang/brand names: KALEKKE KASOME, TAMBULA NGA BOSS,
+    GUMITE BUSINESS. Great for personality, invisible to search. The alt text
+    and card copy do not bridge to the actual query ("school fees loan").
+
+  - The FAQ page literally says "Sample questions" and "These sample answers" —
+    reads as placeholder content to users and quality raters.
+
+  - The blog is 3 posts, ~250 words each, dated May 2026 (7 months stale), and
+    the index headline is "Three simple reads to get started." No author, no
+    dates in metadata, no internal links from posts to products.
+
+  - Blog images are hotlinked Unsplash URLs with ixid tracking parameters —
+    third-party dependency, no width/height, slow.
+
+FIX
+
+  - Rewrite H1s to lead with intent while keeping the voice:
+    "Logbook-secured loans for school fees, business and emergencies in Uganda."
+
+  - Add a descriptive subtitle under each brand name:
+    "Kalekke Kasome — School Fees Loan", and rename URLs to
+    /products/school-fees with 308 redirects from the old slugs.
+
+  - Expand each product page to 400–600 words: eligibility, requirements,
+    repayment example, FAQ block, related products.
+
+  - Publish a /loans hub page and an actual "how much can I borrow" page.
+
+  - Target these clusters: logbook loan Uganda / Kampala, school fees loan,
+    business loan Uganda, asset finance Uganda, logbook loan requirements,
+    loan calculator Uganda, emergency loan Kampala.
+
+  - Refresh the blog cadence (2–4 posts/month), add authors and ISO dates,
+    replace Unsplash with local optimized images, and link every post to a
+    relevant product page.
+
+
+--------------------------------------------------------------------------------
+5. STRUCTURED DATA: NONE
+--------------------------------------------------------------------------------
+
+Zero application/ld+json in the codebase. This is a financial services site
+with products, prices, an FAQ and a physical address — all of which have schema
+types.
+
+Add:
+
+  - FinancialService / Organization on the layout: name, logo, address
+    (Forest Mall, Lugogo Bypass, Kampala), telephone +256 761 749 762,
+    openingHours, sameAs (social profiles), areaServed: UG.
+
+  - FAQPage on /faq and on per-product FAQ blocks — a free rich-result
+    opportunity currently being wasted.
+
+  - LoanOrCredit / FinancialProduct on each product page with amount,
+    currency UGX, loanTerm and offers.
+
+  - Article on blog posts with author, datePublished (ISO), dateModified.
+
+  - BreadcrumbList on every page — cheap, and it fixes the product-page
+    dead-end UX at the same time.
+
+
+--------------------------------------------------------------------------------
+6. LOCAL SEO
+--------------------------------------------------------------------------------
+
+This is a single-location lender in Kampala competing for "near me" and city
+queries, but:
+
+  - Address, phone and hours appear ONLY in the footer. No dedicated
+    location/contact block with a map.
+
+  - No LocalBusiness markup (see section 5).
+
+  - No Google Business Profile signals, no reviews, no sameAs social links
+    anywhere on the site.
+
+  - lang="en" — use en-UG to signal the market.
+
+FIX
+
+Claim and optimize the Google Business Profile, embed a map on /contact, add NAP
+plus LocalBusiness schema, and pursue reviews. Reviews are also great homepage
+content — the current testimonials are anonymous ("Business owner", "Parent"),
+which reads as invented.
+
+
+--------------------------------------------------------------------------------
+7. E-E-A-T — THIS IS A YMYL FINANCE SITE
+--------------------------------------------------------------------------------
+
+Google applies its strictest quality standards to money-lending content. Right
+now the site has:
+
+  - No company registration number.
+  - No moneylender / Tier 4 microfinance licence disclosure (UMRA or Bank of
+    Uganda — whichever applies).
+  - No named team and no leadership bio (barbara-mugeni-ceo.jpeg exists in
+    /public but is unused on the site).
+  - No physical-office page, no complaints process, no regulatory statement.
+  - No author bylines on blog content.
+  - No real testimonials with names or photos.
+
+These are both trust signals and ranking factors for finance queries. Add an
+"About/Legal" block with registration details, licensing, and a real physical
+address page.
+
+
+--------------------------------------------------------------------------------
+8. MEASUREMENT — NONE OF THIS IS VISIBLE TODAY
+--------------------------------------------------------------------------------
+
+  - No analytics of any kind (no GA4, GTM, Plausible or Vercel Analytics —
+    package.json and source confirm this).
+
+  - No google-site-verification meta tag and no verification file in /public.
+
+  - No Bing Webmaster Tools and no IndexNow.
+
+Without Search Console you cannot see indexing status, queries, or Core Web
+Vitals field data — which is exactly why the issues above went unnoticed.
+Do this first; it takes 15 minutes and makes everything else measurable.
+
+
+--------------------------------------------------------------------------------
+9. WHAT IS ALREADY GOOD (DO NOT BREAK IT)
+--------------------------------------------------------------------------------
+
+  - Server-rendered content — crawlers see real HTML, not an empty shell.
+
+  - Clean, readable URLs and proper 404 status codes with noindex.
+
+  - HTTPS plus HSTS, with correct www canonicalisation direction.
+
+  - Keyword-rich image filenames (school-fees-uganda.png).
+
+  - Descriptive alt text on all images (10 of 10 on the homepage).
+
+  - Correct heading nesting (one H1 per page, logical H2/H3 order).
+
+  - A blog and FAQ already exist — the raw material for content SEO is there.
+
+
+--------------------------------------------------------------------------------
+10. PRIORITY ROADMAP
+--------------------------------------------------------------------------------
+
+P0 — THIS WEEK (unblocks indexing; ~1 day of work)
+
+  1. Add app/robots.ts and app/sitemap.ts (dynamic, generated from DB content).
+  2. Per-page metadata / generateMetadata plus metadataBase, canonical and
+     OG/Twitter.
+  3. Install Search Console and Bing Webmaster Tools; submit the sitemap.
+  4. Add a /products hub page; wrap product detail pages in SiteHeader and
+     SiteFooter.
+  5. Collapse the two-hop redirect to one hop.
+
+P1 — NEXT 2 WEEKS (performance and trust; ~2–3 days)
+
+  6. next/image everywhere, convert PNGs to WebP/AVIF, drop the 2.4 MB preload.
+  7. Replace force-dynamic with revalidate = 300.
+  8. Fix the video (poster, preload="none", no autoplay on data).
+  9. JSON-LD: Organization/LocalBusiness, FAQPage, Breadcrumb, LoanOrCredit,
+     Article.
+ 10. Add analytics plus the company/licence/address trust block.
+
+P2 — NEXT 1–2 MONTHS (ranking; ongoing)
+
+ 11. Rewrite H1s and titles around real queries; rename product slugs with
+     redirects.
+ 12. Expand product pages to 400–600 words plus per-product FAQs.
+ 13. Build a content cluster around logbook loans, school fees and business
+     capital.
+ 14. Google Business Profile, reviews and local landing copy.
+
+
+================================================================================
+END OF REPORT
+================================================================================

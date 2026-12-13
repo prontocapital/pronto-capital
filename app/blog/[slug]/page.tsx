@@ -1,15 +1,34 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getBlogPost } from "@/lib/website-content";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export default async function BlogDetailPage({
-  params
-}: {
+type Props = {
   params: Promise<{ slug: string }>;
-}) {
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getBlogPost(slug);
+
+  if (!post) {
+    return { title: "Article not found", robots: { index: false, follow: true } };
+  }
+
+  return pageMetadata({
+    title: post.title,
+    description: post.excerpt,
+    path: `/blog/${slug}`,
+    image: post.heroImage,
+    imageAlt: post.title
+  });
+}
+
+export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
   const post = await getBlogPost(slug);
 

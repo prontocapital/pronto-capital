@@ -62,6 +62,8 @@ function calculateSimpleEstimate(
   const monthlyPayment = (amount + totalInterest) / termMonths;
   const monthlyPaymentWithFees = monthlyPayment + totalMonthlyFees;
   const totalRepayment = monthlyPaymentWithFees * termMonths;
+  // What the borrower pays in total, measured against cash actually received.
+  const totalCostOfBorrowing = totalRepayment - netCash;
 
   return {
     totalUpfront,
@@ -70,9 +72,11 @@ function calculateSimpleEstimate(
     adminCharges,
     totalMonthlyFees,
     netCash,
+    totalInterest,
     monthlyPayment,
     monthlyPaymentWithFees,
-    totalRepayment
+    totalRepayment,
+    totalCostOfBorrowing
   };
 }
 
@@ -239,8 +243,36 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
           <strong>{formatCurrency(estimate.totalRepayment)}</strong>
         </div>
         <div className="result-item">
+          <span className="result-label">Estimated interest charge</span>
+          <strong>{formatCurrency(estimate.totalInterest)}</strong>
+        </div>
+        <div className="result-item">
+          <span className="result-label">Total cost of borrowing</span>
+          <strong>{formatCurrency(estimate.totalCostOfBorrowing)}</strong>
+        </div>
+        <div className="result-item">
           <span className="result-label">Repayment period</span>
           <strong>{termMonths} months</strong>
+        </div>
+      </div>
+
+      <div className="fee-breakdown">
+        <div className="fee-breakdown-head">
+          <span className="result-label">Upfront deductions from the requested amount</span>
+          <strong>{formatCurrency(estimate.totalUpfront)}</strong>
+        </div>
+
+        <div className="fee-breakdown-list">
+          {estimate.standardCharges.map((charge) => (
+            <div className="fee-row" key={charge.name}>
+              <span>{charge.name}</span>
+              <strong>{formatCurrency(charge.total)}</strong>
+            </div>
+          ))}
+          <div className="fee-row">
+            <span>Cash disbursed to you</span>
+            <strong>{formatCurrency(estimate.netCash)}</strong>
+          </div>
         </div>
       </div>
 
@@ -280,9 +312,12 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
       </div>
 
       <div className="soft-note">
-        <strong>Good to know:</strong> the cash shown is the requested amount less upfront
-        deductions only. Administration and tracking fees are monthly recurring fees shown above.
-        Final approval still depends on review, affordability, valuation, and documentation.
+        <strong>How to read this estimate:</strong> the cash disbursed is the requested amount less
+        the upfront deductions listed above. The monthly repayment includes the monthly recurring
+        fees shown here, and the total cost of borrowing adds upfront deductions, interest and
+        monthly fees. Early settlement terms are set out in your loan agreement — ask the team for
+        a settlement figure before repaying in full. Final approval still depends on review,
+        affordability, valuation, and documentation.
       </div>
     </div>
   );

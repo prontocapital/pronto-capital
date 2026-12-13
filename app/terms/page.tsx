@@ -1,8 +1,16 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getSiteCopy } from "@/lib/site-copy";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Terms and Conditions",
+  description:
+    "The website terms that govern enquiries, indicative estimates and use of the Pronto Capital website before any lending decision is made.",
+  path: "/terms"
+});
 
 const effectiveDate = "18 May 2026";
 
@@ -10,7 +18,9 @@ const termsSections = [
   {
     title: "1. About us and regulatory status",
     body: [
-      "This website is operated by Pronto Capital. The final published legal entity name, UMRA licence number, licensed physical address, and customer-care hours should be inserted here once confirmed for production use.",
+      // TODO(P0-05): insert the verified legal entity name, UMRA licence number,
+      // licensed physical address and confirmed customer-care hours.
+      "This website is operated by Pronto Capital. Our office is located at Block B, 3rd Floor, Forest Mall, Lugogo Bypass, Kampala, Uganda, and our current contact details are published on the Contact page.",
       "Nothing on this website should be interpreted as meaning that Pronto Capital may lawfully lend under a different name or at an unlicensed address. Where there is any inconsistency, the details appearing on the current licence and published regulatory records prevail."
     ]
   },
@@ -149,9 +159,9 @@ export default async function TermsPage() {
             <span className="trust-label">Effective date</span>
             <strong>{effectiveDate}</strong>
             <p className="feature-copy">
-              This page is based on the Pronto Capital Website Terms and Privacy Template. Any
-              final production version should replace outstanding legal and regulatory placeholders
-              with confirmed business details.
+              These terms explain how information is presented on this website, how indicative
+              estimates work, and how visitors should use the site before any lending decision is
+              made.
             </p>
           </div>
         </div>

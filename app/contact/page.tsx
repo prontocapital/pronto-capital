@@ -2,8 +2,16 @@ import { EnquiryForm } from "@/components/enquiry-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getSiteCopy } from "@/lib/site-copy";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Contact Us — Kampala Office and Loan Enquiries",
+  description:
+    "Contact Pronto Capital in Kampala for logbook-secured loan enquiries. Visit us at Forest Mall, Lugogo Bypass, call the office line, or send a short enquiry online.",
+  path: "/contact"
+});
 
 const contactSteps = [
   "Choose the loan type that best matches your need.",
