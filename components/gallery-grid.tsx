@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { GalleryImage } from "@/lib/website-content";
@@ -12,6 +12,9 @@ type Props = {
 export function GalleryGrid({ images }: Props) {
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -22,9 +25,48 @@ export function GalleryGrid({ images }: Props) {
       return;
     }
 
+    const previousActive = (triggerRef.current ?? document.activeElement) as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         setSelectedImage(null);
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const dialog = dialogRef.current;
+      if (!dialog) {
+        return;
+      }
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true");
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        event.preventDefault();
+        first.focus();
       }
     }
 
@@ -34,6 +76,7 @@ export function GalleryGrid({ images }: Props) {
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      previousActive?.focus();
     };
   }, [selectedImage]);
 
@@ -45,8 +88,12 @@ export function GalleryGrid({ images }: Props) {
             key={item.title}
             type="button"
             className="gallery-tile"
-            onClick={() => setSelectedImage(item)}
+            onClick={(event) => {
+              triggerRef.current = event.currentTarget;
+              setSelectedImage(item);
+            }}
             aria-label={`Open ${item.title}`}
+            aria-haspopup="dialog"
           >
             <Image
               src={item.image}
@@ -66,6 +113,7 @@ export function GalleryGrid({ images }: Props) {
               onClick={() => setSelectedImage(null)}
             >
               <div
+                ref={dialogRef}
                 className="gallery-lightbox-dialog"
                 role="dialog"
                 aria-modal="true"
@@ -73,12 +121,13 @@ export function GalleryGrid({ images }: Props) {
                 onClick={(event) => event.stopPropagation()}
               >
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   className="gallery-lightbox-close"
                   aria-label="Close image preview"
                   onClick={() => setSelectedImage(null)}
                 >
-                  ×
+                  <span aria-hidden="true">×</span>
                 </button>
                 <Image
                   className="gallery-lightbox-image"

@@ -68,14 +68,14 @@ export function ProductCarousel({ children, count }: ProductCarouselProps) {
         {children}
       </div>
 
-      <div className="product-carousel-dots" aria-label="Loan product carousel position">
+      <div className="product-carousel-dots" role="group" aria-label="Loan product carousel position">
         {Array.from({ length: count }, (_, index) => (
           <button
             type="button"
             key={index}
             className={index === activeIndex ? "is-active" : undefined}
             aria-label={`Show loan product ${index + 1}`}
-            aria-current={index === activeIndex ? "true" : undefined}
+            aria-pressed={index === activeIndex}
             onClick={() => goToCard(index)}
           />
         ))}

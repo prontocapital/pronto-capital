@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,6 +9,21 @@ export function SiteHeader() {
   function closeMenu() {
     setIsOpen(false);
   }
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   return (
     <header className="topbar">
@@ -27,8 +42,9 @@ export function SiteHeader() {
         <button
           type="button"
           className={`menu-toggle${isOpen ? " is-open" : ""}`}
-          aria-label="Toggle navigation menu"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isOpen}
+          aria-controls="primary-navigation"
           onClick={() => setIsOpen((current) => !current)}
         >
           <span />
@@ -36,7 +52,11 @@ export function SiteHeader() {
           <span />
         </button>
 
-        <nav className={`nav-links${isOpen ? " is-open" : ""}`} aria-label="Primary">
+        <nav
+          id="primary-navigation"
+          className={`nav-links${isOpen ? " is-open" : ""}`}
+          aria-label="Primary"
+        >
           <Link href="/about" onClick={closeMenu}>
             About
           </Link>

@@ -142,7 +142,7 @@ export default async function TermsPage() {
   const copy = await getSiteCopy();
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <section className="section page-hero">

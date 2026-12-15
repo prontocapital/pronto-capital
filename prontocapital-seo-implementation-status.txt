@@ -241,6 +241,75 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
   public/hero-uganda-home-lending-poster.webp
 
 --------------------------------------------------------------------------------
+3F. P1-09 ACCESSIBILITY AND MOBILE USABILITY - IMPLEMENTED (initial pass)
+--------------------------------------------------------------------------------
+  Status: IN PROGRESS / CODE COMPLETE (manual assistive-tech audit still recommended)
+
+  Implemented:
+  - Enquiry form: success/error feedback now uses aria-live/role="status"/role="alert";
+    error message is focusable and receives focus on submit failure; read-only
+    target-amount and locked loan-type inputs have explicit accessible names.
+  - Enquiry modal: trigger now exposes aria-haspopup/aria-expanded; dialog has
+    aria-modal and an accessible name; focus moves to close button on open; Tab
+    is trapped inside the dialog; Escape closes; focus restores to the trigger.
+  - Gallery lightbox: same focus-trap/initial-focus/Escape/focus-restore pattern;
+    gallery triggers expose aria-haspopup="dialog".
+  - Loan calculator: repayment term chips use aria-pressed and a labelled group;
+    key estimate results are wrapped in a polite live region for updates.
+  - Product carousel dots: dot container uses role="group" with label; dots use
+    aria-pressed and enlarged 44x44 px hit areas (visual dot preserved).
+  - Site header: mobile menu toggle exposes aria-controls + dynamic label; Escape
+    closes the open mobile menu; mobile nav links have 44px min tap height.
+  - Removed misleading aria-labels from non-interactive wrappers (product flyer
+    media wrapper on card/detail, benefit list wrapper).
+  - Focus visibility: global focus outline strengthened to solid accent color
+    (was low-opacity); carousel dot focus updated to match.
+  - Contrast fixes: small accent labels (.eyebrow/.result-label/.trust-label/
+    .product-meta dt/.product-kicker) use accessible accent text color (#17692d,
+    6.79:1 on white) instead of #29a247 (3.31:1 on white); WhatsApp CTA text uses
+    #04331d on #25d366 (7.08:1) instead of white (1.98:1).
+  - Tap targets: footer links given min-height 44px; mobile nav links min-height
+    44px; carousel dots 44x44 px.
+  - Skip link added ("Skip to main content") and main landmarks given id="main-content"
+    across app pages (including admin pages).
+
+  Files changed:
+    app/layout.tsx
+    app/page.tsx
+    app/about/page.tsx
+    app/blog/page.tsx
+    app/blog/[slug]/page.tsx
+    app/contact/page.tsx
+    app/faq/page.tsx
+    app/gallery/page.tsx
+    app/privacy/page.tsx
+    app/terms/page.tsx
+    app/products/page.tsx
+    app/products/[id]/page.tsx
+    app/admin/page.tsx
+    app/admin/enquiries/page.tsx
+    app/admin/login/page.tsx
+    app/not-found.tsx
+    app/globals.css
+    components/enquiry-form.tsx
+    components/enquiry-modal-trigger.tsx
+    components/gallery-grid.tsx
+    components/loan-calculator.tsx
+    components/product-carousel.tsx
+    components/site-header.tsx
+    components/loan-product-card.tsx
+
+  Still to verify manually (P1-09 acceptance):
+  - Keyboard-only pass through enquiry form, enquiry modal, gallery lightbox,
+    calculator, mobile nav, and carousel on desktop/mobile breakpoints.
+  - Screen-reader announcement spot check (VoiceOver/NVDA) for form errors,
+    modal dialog name, and calculator result updates.
+  - 320/390/768 px visual pass for overflow/tap targets (code reviewed; no
+    browser device emulation run in this terminal session).
+  - Full WCAG AA contrast audit with an automated tool (axe/Lighthouse) for
+    any remaining edge cases outside the specific fixes above.
+
+--------------------------------------------------------------------------------
 4. REQUIRED BEFORE DEPLOYMENT
 --------------------------------------------------------------------------------
   [ ] Run `npm run db:migrate` against production/staging with DATABASE_URL set,
@@ -301,8 +370,10 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
 --------------------------------------------------------------------------------
 7. KNOWN WARNINGS (non-blocking)
 --------------------------------------------------------------------------------
-  * 7 ESLint warnings for <img> usage — image optimisation (next/image,
-    responsive sizes, modern formats) is P1 performance work, not P0.
+  * ESLint: 1 warning (pre-existing anonymous default export in eslint.config.mjs).
   * Next.js warns that the "middleware" file convention is deprecated in
     favour of "proxy". Pre-existing and unrelated to this change set.
-  * All public pages still use force-dynamic; caching work is P1-05.
+  * Manual P1-09 accessibility verification still needed (keyboard-only pass,
+    screen-reader spot check, 320/390/768 px visual pass, automated axe/Lighthouse).
+  * P0-06 calculator/pricing transparency still needs finance sign-off.
+  * P0-09 search-engine verification/submission still needs owner access.

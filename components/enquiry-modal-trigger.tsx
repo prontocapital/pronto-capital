@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EnquiryForm } from "@/components/enquiry-form";
 
@@ -30,6 +30,10 @@ export function EnquiryModalTrigger({
 }: EnquiryModalTriggerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogTitleId = useId();
 
   useEffect(() => {
     setIsMounted(true);
@@ -40,9 +44,48 @@ export function EnquiryModalTrigger({
       return;
     }
 
+    const previousActive = (document.activeElement as HTMLElement | null) ?? triggerRef.current;
+    closeButtonRef.current?.focus();
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         setIsOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const dialog = dialogRef.current;
+      if (!dialog) {
+        return;
+      }
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true");
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        event.preventDefault();
+        first.focus();
       }
     }
 
@@ -52,12 +95,20 @@ export function EnquiryModalTrigger({
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      previousActive?.focus();
     };
   }, [isOpen]);
 
   return (
     <>
-      <button type="button" className={buttonClassName} onClick={() => setIsOpen(true)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={buttonClassName}
+        onClick={() => setIsOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+      >
         {label}
       </button>
 
@@ -69,20 +120,25 @@ export function EnquiryModalTrigger({
               onClick={() => setIsOpen(false)}
             >
               <div
+                ref={dialogRef}
                 className="modal-shell"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Loan enquiry form"
+                aria-labelledby={dialogTitleId}
                 onClick={(event) => event.stopPropagation()}
               >
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   className="modal-close"
                   aria-label="Close enquiry form"
                   onClick={() => setIsOpen(false)}
                 >
-                  ×
+                  <span aria-hidden="true">×</span>
                 </button>
+                <h2 id={dialogTitleId} className="sr-only">
+                  {formTitle}
+                </h2>
                 <EnquiryForm
                   context="homepage-modal"
                   title={formTitle}

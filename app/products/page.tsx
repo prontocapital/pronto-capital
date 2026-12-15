@@ -31,7 +31,7 @@ export default async function ProductsPage() {
   const loanProducts = await getLoanProducts();
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <section className="section page-hero">

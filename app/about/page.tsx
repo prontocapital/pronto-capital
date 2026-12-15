@@ -41,7 +41,7 @@ export default async function AboutPage() {
   const faqItems = await getFaqItems();
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <section className="section page-hero">

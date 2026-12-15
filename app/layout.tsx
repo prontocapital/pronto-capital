@@ -60,6 +60,9 @@ export default function RootLayout({
   return (
     <html lang="en-UG">
       <body className={poppins.className}>
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <JsonLd data={siteSchemaGraph()} />
         <ScrollRevealManager />
         {children}

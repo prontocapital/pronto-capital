@@ -40,10 +40,7 @@ export function LoanProductCard({ product }: Props) {
   return (
     <article className={`product-flyer-card product-card-${product.id}`}>
       <Link className="product-flyer-link" href={`/products/${product.id}`} aria-label={`View ${product.name} details`}>
-        <div
-          className="product-flyer-media"
-          aria-label={`${product.name} product flyer`}
-        >
+        <div className="product-flyer-media">
           <Image
             src={product.flyerImage}
             alt={product.flyerAlt}
@@ -88,7 +85,7 @@ export function LoanProductCard({ product }: Props) {
           </div>
         </div>
 
-        <div className="product-benefit-list" aria-label={`${product.name} benefits`}>
+        <div className="product-benefit-list">
           {primaryBenefits.map((item) => (
             <div key={item.label} className="product-benefit-item">
               <ProductIcon name={item.icon} />

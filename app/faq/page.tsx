@@ -21,7 +21,7 @@ export default async function FaqPage() {
   const faqItems = await getFaqItems();
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <JsonLd data={faqSchema(faqItems)} />

@@ -19,7 +19,7 @@ export default async function GalleryPage() {
   const galleryImages = await getGalleryImages();
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <section className="gallery-page">

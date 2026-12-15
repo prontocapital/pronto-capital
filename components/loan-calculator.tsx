@@ -187,13 +187,14 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
         </div>
 
         <div className="term-selector">
-          <span className="result-label">How long would you like to repay?</span>
-          <div className="chip-row">
+          <span className="result-label" id="repayment-term-label">How long would you like to repay?</span>
+          <div className="chip-row" role="group" aria-labelledby="repayment-term-label">
             {[3, 6, 9, 12].map((months) => (
               <button
                 key={months}
                 type="button"
                 className={`term-chip${termMonths === months ? " is-active" : ""}`}
+                aria-pressed={termMonths === months}
                 onClick={() => setTermMonths(months)}
               >
                 {months} months
@@ -214,7 +215,7 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
         </div>
       </div>
 
-      <div className="result-grid result-grid-major">
+      <div className="result-grid result-grid-major" aria-live="polite" aria-atomic="true">
         <div className="result-item">
           <span className="result-label">Estimated final cash disbursed</span>
           <strong className="result-value">{formatCurrency(estimate.netCash)}</strong>

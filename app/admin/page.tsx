@@ -353,7 +353,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const activeCharges = charges.filter((charge) => charge.active);
 
   return (
-    <main className="admin-dashboard-shell">
+    <main id="main-content" className="admin-dashboard-shell">
       <AdminSidebar workspaceLinks={workspaceLinks} governanceLinks={governanceLinks} />
 
       <section className="admin-main">

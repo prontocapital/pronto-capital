@@ -70,7 +70,7 @@ export default async function BlogDetailPage({ params }: Props) {
   const nextStep = guideProductLinks[post.slug];
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <JsonLd data={articleSchema(post)} />

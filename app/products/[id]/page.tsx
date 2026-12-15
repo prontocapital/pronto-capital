@@ -62,7 +62,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const relatedProducts = loanProducts.filter((item) => item.id !== product.id).slice(0, 3);
 
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <JsonLd data={loanProductSchema(product)} />
@@ -103,10 +103,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
           <div className="product-detail-grid">
             <article className={`product-detail-media-card product-card-${product.id}`}>
-              <div
-                className="product-flyer-media"
-                aria-label={`${product.name} product flyer`}
-              >
+              <div className="product-flyer-media">
                 <Image
                   src={product.flyerImage}
                   alt={product.flyerAlt}

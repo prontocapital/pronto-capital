@@ -15,7 +15,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
       : "/admin";
 
   return (
-    <main className="login-shell">
+    <main id="main-content" className="login-shell">
       <div className="login-card">
         <p className="eyebrow">Restricted access</p>
         <h1>Admin login</h1>

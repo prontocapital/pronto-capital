@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 
 type EnquiryFormProps = {
@@ -33,6 +33,7 @@ export function EnquiryForm({
   const [errorMessage, setErrorMessage] = useState(
     "Submission failed. Please try again in a moment or email info@prontocapital.ug."
   );
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const [loanTypes, setLoanTypes] = useState<string[]>(
     defaults?.loanType ? [defaults.loanType] : []
   );
@@ -76,6 +77,12 @@ export function EnquiryForm({
       maximumFractionDigits: 0
     }).format(value);
   }
+
+  useEffect(() => {
+    if (status === "error") {
+      errorRef.current?.focus();
+    }
+  }, [status, errorMessage]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,7 +173,13 @@ export function EnquiryForm({
           {lockLoanType && defaults?.loanType ? (
             <>
               <input type="hidden" name="loan_type" value={defaults.loanType} />
-              <input type="text" value={defaults.loanType} readOnly aria-readonly="true" />
+              <input
+                type="text"
+                value={defaults.loanType}
+                readOnly
+                aria-readonly="true"
+                aria-label="Loan type (selected)"
+              />
             </>
           ) : (
             <select name="loan_type" defaultValue={defaults?.loanType ?? ""} required>
@@ -183,7 +196,7 @@ export function EnquiryForm({
         </label>
 
         <label className="field">
-          <span>Target amount (UGX)</span>
+          <span id="target-amount-label">Target amount (UGX)</span>
           <input type="hidden" name="target_amount" value={String(selectedAmount)} />
           <input
             type="range"
@@ -192,9 +205,15 @@ export function EnquiryForm({
             step={500000}
             value={selectedAmount}
             onChange={(event) => setSelectedAmount(Number(event.target.value))}
-            aria-label="Target amount"
+            aria-labelledby="target-amount-label"
           />
-          <input type="text" value={formatCurrency(selectedAmount)} readOnly aria-readonly="true" />
+          <input
+            type="text"
+            value={formatCurrency(selectedAmount)}
+            readOnly
+            aria-readonly="true"
+            aria-label="Selected target amount"
+          />
         </label>
 
         <label className="field">
@@ -227,13 +246,22 @@ export function EnquiryForm({
             Indicative results do not guarantee approval. Final terms depend on review,
             affordability, valuation, documentation, and approval.
           </p>
-          {status === "success" ? (
-            <p className="form-feedback form-feedback-success">
-              Your enquiry has been sent. Pronto Capital can follow up from here.
-            </p>
-          ) : null}
+          <div aria-live="polite" aria-atomic="true">
+            {status === "success" ? (
+              <p className="form-feedback form-feedback-success" role="status">
+                Your enquiry has been sent. Pronto Capital can follow up from here.
+              </p>
+            ) : null}
+          </div>
           {status === "error" ? (
-            <p className="form-feedback form-feedback-error">{errorMessage}</p>
+            <p
+              ref={errorRef}
+              className="form-feedback form-feedback-error"
+              role="alert"
+              tabIndex={-1}
+            >
+              {errorMessage}
+            </p>
           ) : null}
         </div>
         <button

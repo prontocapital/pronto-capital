@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 
 export default function NotFound() {
   return (
-    <main>
+    <main id="main-content">
       <SiteHeader />
 
       <section className="section page-hero not-found-hero">
