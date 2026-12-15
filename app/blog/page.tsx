@@ -52,7 +52,7 @@ export default async function BlogPage() {
           <div className="blog-grid">
             {blogPosts.map((post) => (
               <article key={post.slug} className="panel blog-card">
-                <Link className="blog-card-media" href={`/blog/${post.slug}`}>
+                <Link className="blog-card-media" href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>
                   <Image
                     src={post.heroImage}
                     alt={post.title}

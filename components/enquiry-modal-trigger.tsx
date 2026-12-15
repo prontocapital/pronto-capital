@@ -51,6 +51,9 @@ export function EnquiryModalTrigger({
       if (event.key === "Escape") {
         event.preventDefault();
         setIsOpen(false);
+        setTimeout(() => {
+          triggerRef.current?.focus();
+        }, 0);
         return;
       }
 
@@ -99,6 +102,13 @@ export function EnquiryModalTrigger({
     };
   }, [isOpen]);
 
+  function closeModal() {
+    setIsOpen(false);
+    setTimeout(() => {
+      triggerRef.current?.focus();
+    }, 0);
+  }
+
   return (
     <>
       <button
@@ -117,7 +127,7 @@ export function EnquiryModalTrigger({
             <div
               className="modal-backdrop"
               role="presentation"
-              onClick={() => setIsOpen(false)}
+              onClick={closeModal}
             >
               <div
                 ref={dialogRef}
@@ -132,7 +142,7 @@ export function EnquiryModalTrigger({
                   type="button"
                   className="modal-close"
                   aria-label="Close enquiry form"
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeModal}
                 >
                   <span aria-hidden="true">×</span>
                 </button>
