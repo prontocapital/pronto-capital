@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConsentPreferencesButton } from "@/components/consent-preferences-button";
 import {
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_TEL,
@@ -38,6 +39,7 @@ export function SiteFooter() {
             <Link href="/contact">Contact us</Link>
             <Link href="/terms">Terms and conditions</Link>
             <Link href="/privacy">Privacy policy</Link>
+            <ConsentPreferencesButton />
           </div>
         </div>
 

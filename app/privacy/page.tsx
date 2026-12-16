@@ -111,7 +111,10 @@ const privacySections = [
   {
     title: "14. Cookies and similar technologies",
     body: [
-      "Where the website uses cookies, analytics, pixels, software development kits, embedded videos, chatbot tools, or similar technologies, this section will explain what tools are used, what data they collect, the purpose, whether they are strictly necessary or optional, whether third parties receive data, how long they remain active, and how a user can manage preferences."
+      "This website uses optional Google Analytics 4 analytics, loaded through Google Tag Manager, only after a visitor selects “Accept analytics” in the analytics preference control. If analytics is declined or no choice has been made, no analytics or tag manager script is loaded and no analytics events are sent.",
+      "The analytics events record page views, product page views, calculator start and completion, clicks on apply and WhatsApp links, and enquiry form start, submission and successful submission. They may include the product identifier or name, the page path and a coarse device class.",
+      "Analytics events do not include the name, email address, phone number, message, target amount, repayment period or any other content entered into an enquiry form.",
+      "The analytics choice is stored in the browser's local storage so it can be remembered. It can be changed at any time using the “Analytics preferences” link in the footer."
     ]
   },
   {

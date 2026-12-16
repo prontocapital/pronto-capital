@@ -12,7 +12,7 @@ const contentSecurityPolicy = [
   "media-src 'self' https:",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
   `connect-src 'self' https:${isDev ? " ws: wss:" : ""}`,
   "form-action 'self'"
 ].join("; ");

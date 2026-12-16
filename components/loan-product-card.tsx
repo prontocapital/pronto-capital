@@ -103,6 +103,8 @@ export function LoanProductCard({ product }: Props) {
             buttonClassName="button product-flyer-button"
             formTitle={`Apply for ${product.name}`}
             formIntro="Your enquiry opens with the selected product details already filled in."
+            analyticsProduct={{ product_id: product.id, product_name: product.name }}
+            analyticsPlacement="product-card"
             lockLoanType
             formDefaults={{
               loanType: product.name,

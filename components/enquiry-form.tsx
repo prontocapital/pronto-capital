@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
+import { trackEvent, type AnalyticsProductContext } from "@/lib/analytics";
 
 type EnquiryFormProps = {
   context: string;
@@ -9,6 +10,8 @@ type EnquiryFormProps = {
   intro?: string;
   submitLabel?: string;
   className?: string;
+  analyticsProduct?: AnalyticsProductContext;
+  analyticsPlacement?: string;
   defaults?: {
     loanType?: string;
     targetAmount?: string;
@@ -26,6 +29,8 @@ export function EnquiryForm({
   intro = "Share a few details and the Pronto team can follow up with the right next step.",
   submitLabel = "Send enquiry",
   className,
+  analyticsProduct,
+  analyticsPlacement,
   defaults,
   lockLoanType = false
 }: EnquiryFormProps) {
@@ -34,6 +39,7 @@ export function EnquiryForm({
     "Submission failed. Please try again in a moment or email info@prontocapital.ug."
   );
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const formStartedRef = useRef(false);
   const [loanTypes, setLoanTypes] = useState<string[]>(
     defaults?.loanType ? [defaults.loanType] : []
   );
@@ -78,6 +84,21 @@ export function EnquiryForm({
     }).format(value);
   }
 
+  function analyticsParams() {
+    return {
+      form: context,
+      placement: analyticsPlacement ?? context,
+      ...(analyticsProduct?.product_id ? { product_id: analyticsProduct.product_id } : {}),
+      ...(analyticsProduct?.product_name ? { product_name: analyticsProduct.product_name } : {})
+    };
+  }
+
+  function noteFormStart() {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    trackEvent("form_start", analyticsParams());
+  }
+
   useEffect(() => {
     if (status === "error") {
       errorRef.current?.focus();
@@ -94,6 +115,7 @@ export function EnquiryForm({
     const payload = Object.fromEntries(formData.entries());
 
     setStatus("submitting");
+    trackEvent("form_submit", analyticsParams());
 
     try {
       const response = await fetch("/api/enquiry", {
@@ -121,6 +143,7 @@ export function EnquiryForm({
       form.reset();
       setSelectedAmount(initialAmount);
       setStatus("success");
+      trackEvent("lead_success", analyticsParams());
     } catch {
       setErrorMessage(
         "Submission failed. Please try again in a moment or email info@prontocapital.ug."
@@ -136,6 +159,8 @@ export function EnquiryForm({
       method="POST"
       action="/api/enquiry"
       onSubmit={handleSubmit}
+      onFocusCapture={noteFormStart}
+      onChangeCapture={noteFormStart}
     >
       <input type="hidden" name="form-name" value="pronto-enquiry" />
       <input type="hidden" name="page-context" value={context} />

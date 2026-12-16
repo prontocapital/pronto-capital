@@ -34,6 +34,8 @@ type ContactNote = {
   body: string;
   href?: string;
   external?: boolean;
+  analyticsEvent?: string;
+  analyticsPlacement?: string;
 };
 
 export default async function ContactPage() {
@@ -53,7 +55,9 @@ export default async function ContactPage() {
       title: "WhatsApp (chat only)",
       body: WHATSAPP_NUMBER_DISPLAY,
       href: WHATSAPP_URL,
-      external: true
+      external: true,
+      analyticsEvent: "click_whatsapp",
+      analyticsPlacement: "contact-page"
     },
     {
       title: "Working hours",
@@ -125,6 +129,12 @@ export default async function ContactPage() {
                   <a
                     href={item.href}
                     {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                    {...(item.analyticsEvent
+                      ? {
+                          "data-analytics-event": item.analyticsEvent,
+                          "data-analytics-placement": item.analyticsPlacement
+                        }
+                      : {})}
                   >
                     {item.body}
                   </a>

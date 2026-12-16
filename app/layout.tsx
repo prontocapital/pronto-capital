@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AnalyticsProvider } from "@/components/analytics-provider";
+import { ConsentBanner } from "@/components/consent-banner";
 import { JsonLd } from "@/components/json-ld";
 import { ScrollRevealManager } from "@/components/scroll-reveal-manager";
 import { WhatsAppChatButton } from "@/components/whatsapp-chat-button";
@@ -64,9 +66,11 @@ export default function RootLayout({
           Skip to main content
         </a>
         <JsonLd data={siteSchemaGraph()} />
+        <AnalyticsProvider />
         <ScrollRevealManager />
         {children}
         <WhatsAppChatButton />
+        <ConsentBanner />
       </body>
     </html>
   );

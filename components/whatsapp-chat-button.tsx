@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { WHATSAPP_URL } from "@/lib/contact";
+import { trackEvent } from "@/lib/analytics";
 
 export function WhatsAppChatButton() {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ export function WhatsAppChatButton() {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with Pronto Capital on WhatsApp"
+      onClick={() => trackEvent("click_whatsapp", { placement: "floating-button" })}
     >
       <span className="whatsapp-chat-button-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="currentColor">

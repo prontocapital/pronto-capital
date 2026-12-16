@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import {
   calculateActiveChargeBreakdown,
   calculateMonthlyChargeAmount,
@@ -86,11 +87,21 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
   const [termMonths, setTermMonths] = useState(settings.defaultTermMonths);
   const [isEditingAmount, setIsEditingAmount] = useState(false);
   const [amountText, setAmountText] = useState(() => String(8_000_000));
+  const [hasCalculatorStarted, setHasCalculatorStarted] = useState(false);
+  const calculatorStartedRef = useRef(false);
+  const calculatorCompletedRef = useRef(false);
 
   const selectedPurpose =
     products.find((product) => product.id === selectedPurposeId) ?? products[0];
   const amountMin = Math.max(settings.minimumAmount, MINIMUM_LOAN_AMOUNT);
   const amountMax = Math.min(settings.maximumAmount, selectedPurpose.maxAmount);
+
+  function noteCalculatorStart(productId: string, productName: string) {
+    if (calculatorStartedRef.current) return;
+    calculatorStartedRef.current = true;
+    setHasCalculatorStarted(true);
+    trackEvent("calculator_start", { product_id: productId, product_name: productName });
+  }
 
   function startEditingAmount() {
     setAmountText(String(amount));
@@ -128,6 +139,21 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
     [amount, charges, settings, termMonths]
   );
 
+  useEffect(() => {
+    if (!hasCalculatorStarted || calculatorCompletedRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      if (calculatorCompletedRef.current) return;
+      calculatorCompletedRef.current = true;
+      trackEvent("calculator_complete", {
+        product_id: selectedPurposeId,
+        product_name: selectedPurpose.name
+      });
+    }, 800);
+
+    return () => window.clearTimeout(timer);
+  }, [amount, hasCalculatorStarted, selectedPurpose.name, selectedPurposeId, termMonths]);
+
   const hasAdminCharges = estimate.adminCharges.length > 0;
 
   return (
@@ -147,7 +173,11 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
           <select
             id="loan-type"
             value={selectedPurposeId}
-            onChange={(event) => setSelectedPurposeId(event.target.value)}
+            onChange={(event) => {
+              setSelectedPurposeId(event.target.value);
+              const optionText = event.target.selectedOptions[0]?.text ?? event.target.value;
+              noteCalculatorStart(event.target.value, optionText);
+            }}
           >
             {products.map((purpose) => (
               <option key={purpose.id} value={purpose.id}>
@@ -170,7 +200,10 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
             max={amountMax}
             step={500000}
             value={amount}
-            onChange={(event) => setAmount(Number(event.target.value))}
+            onChange={(event) => {
+              setAmount(Number(event.target.value));
+              noteCalculatorStart(selectedPurpose.id, selectedPurpose.name);
+            }}
           />
           <div className="input-row">
             <input
@@ -178,7 +211,10 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
               inputMode="numeric"
               value={isEditingAmount ? amountText : formatCurrency(amount)}
               onFocus={startEditingAmount}
-              onChange={(event) => updateAmountFromInput(event.target.value)}
+              onChange={(event) => {
+                updateAmountFromInput(event.target.value);
+                noteCalculatorStart(selectedPurpose.id, selectedPurpose.name);
+              }}
               onBlur={finishEditingAmount}
               aria-label="Loan amount"
             />
@@ -195,7 +231,10 @@ export function LoanCalculator({ settings, products, charges, helperCopy }: Prop
                 type="button"
                 className={`term-chip${termMonths === months ? " is-active" : ""}`}
                 aria-pressed={termMonths === months}
-                onClick={() => setTermMonths(months)}
+                onClick={() => {
+                  setTermMonths(months);
+                  noteCalculatorStart(selectedPurpose.id, selectedPurpose.name);
+                }}
               >
                 {months} months
               </button>

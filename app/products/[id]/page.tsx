@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { AnalyticsProductView } from "@/components/analytics-product-view";
 import { getLoanProducts } from "@/lib/website-content";
 import { MINIMUM_LOAN_AMOUNT } from "@/lib/loan-amounts";
 import { ProductIcon } from "@/components/product-icons";
@@ -78,6 +79,7 @@ export default async function ProductDetailPage({ params }: Props) {
           />
 
           <div className="section-head product-detail-head">
+            <AnalyticsProductView productId={product.id} productName={product.name} />
             <p className="eyebrow">Loan product</p>
             <h1 className="section-title">{product.name}</h1>
             <p className="section-subtitle">{product.summary}</p>
@@ -90,6 +92,8 @@ export default async function ProductDetailPage({ params }: Props) {
                 buttonClassName="button"
                 formTitle={`Apply for ${product.name}`}
                 formIntro="Your enquiry opens with the selected product details already filled in."
+                analyticsProduct={{ product_id: product.id, product_name: product.name }}
+                analyticsPlacement="product-page"
                 lockLoanType
                 formDefaults={{
                   loanType: product.name,

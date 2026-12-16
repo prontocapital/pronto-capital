@@ -1,6 +1,6 @@
 PRONTO CAPITAL — SEO REMEDIATION IMPLEMENTATION STATUS
 ================================================================================
-Date:          13 December 2026
+Date:          16 December 2026
 Repository:    /Users/mac/pronto-capital (Next.js 16 / App Router)
 Reference:     prontocapital-seo-audit-and-backlog.txt (task IDs P0-01…P2-07)
 Build status:  PASS (`npm run lint`: 0 errors, 1 warning; `npm run build`: PASS)
@@ -111,6 +111,46 @@ P1-10  SECURITY AND PRIVACY REVIEW — PARTIAL
   * NOT DONE: point-of-collection privacy wording and final legal sign-off.
     The CSP keeps 'unsafe-inline' because Next injects inline hydration scripts;
     tighten with nonces only if the team wants a stricter policy.
+
+P1-07  ANALYTICS AND CONVERSION TRACKING — CODE COMPLETE
+  * Status: code complete; owner must verify the events in GTM Preview and GA4
+    DebugView before this task can be signed off.
+  * Client provided the GTM container snippet for GTM-MNB5TM5F. The container
+    was inspected and already contains a GA4 measurement ID (G-SR1LYVVRT7),
+    which the client subsequently confirmed,
+    so no separate GA4 direct tag is needed.
+  * Added lib/analytics.ts: opt-in Google Tag Manager loading with the standard
+    "gtm.start" dataLayer push, consent persisted in localStorage, and event
+    helpers that push { event, ...params } into dataLayer. No tag manager script
+    loads and no event is sent until the visitor selects Accept analytics.
+  * NEXT_PUBLIC_GTM_CONTAINER_ID can override the default GTM-MNB5TM5F; the site
+    works with the supplied container without any further build configuration.
+  * Added components/analytics-provider.tsx (consent event handling, delegated
+    data-attribute click tracking, SPA page_view), components/consent-banner.tsx
+    and components/consent-preferences-button.tsx.
+  * Events pushed to dataLayer: page_view, view_product, calculator_start,
+    calculator_complete, click_apply, click_whatsapp, form_start, form_submit
+    and lead_success. lead_success is the designated qualified-lead conversion
+    event; it must also be marked as a key event in GA4.
+  * GTM still needs triggers and GA4 Event tags for these custom event names,
+    passing product_id, product_name, placement, form, page_path and
+    device_class as parameters. The existing GA4 Configuration tag should fire
+    on all pages inside the container.
+  * Payloads contain only product id/name, placement/form name, page_path and a
+    coarse device_class. No name, email, phone, message, target amount,
+    repayment period or other enquiry-form content is sent to analytics.
+  * Hooks added in app/products/[id]/page.tsx, components/loan-product-card.tsx,
+    components/enquiry-modal-trigger.tsx, components/enquiry-form.tsx,
+    components/loan-calculator.tsx, components/whatsapp-chat-button.tsx and
+    app/contact/page.tsx.
+  * next.config.ts CSP allows https://www.googletagmanager.com in script-src so
+    the consented GTM loader is not blocked.
+  * Privacy policy section 14 now describes the actual analytics behaviour and
+    the footer preference control (still needs legal sign-off under P0-05).
+  * Isolated consent/payload check passed: 13/13 assertions, including no
+    dataLayer events before consent, GTM script injected after acceptance,
+    pathname-only page_path, coarse device class, and events stopping after
+    decline.
 
 P1-02  HOMEPAGE AND GLOBAL ASSET OPTIMISATION — DONE
   * Migrated every <img> to next/image (hero, product cards, product detail,
@@ -363,6 +403,10 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
   [ ] Confirm INFO email inbox is monitored, or change the error fallback copy.
   [ ] Ensure DATABASE_URL is available during the build. Public pages are now
       prerendered; without DB access the build falls back to seeded defaults.
+  [ ] Analytics uses the supplied GTM container GTM-MNB5TM5F by default. Set
+      NEXT_PUBLIC_GTM_CONTAINER_ID only if a different container is needed.
+      After deploy, accept analytics in the banner and verify the events in
+      GTM Preview and GA4 DebugView; mark lead_success as the key event.
   [ ] After deploy, confirm cache headers on /, /products and a product page:
         curl -sI https://www.prontocapital.ug/ | grep -i 'cache-control\\|x-nextjs-cache'
   [ ] P0-04: a vercel.json fallback now redirects the apex host to www in one
@@ -423,3 +467,6 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
     axe/Lighthouse validation still recommended before formal WCAG sign-off.
   * P0-06 calculator/pricing transparency still needs finance sign-off.
   * P0-09 search-engine verification/submission still needs owner access.
+  * P1-07 code is complete, but GTM triggers/GA4 Event tags, GTM Preview and
+    GA4 DebugView verification, and legal sign-off on the analytics disclosure
+    are still owner tasks.

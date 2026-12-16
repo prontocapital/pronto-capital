@@ -3,12 +3,15 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EnquiryForm } from "@/components/enquiry-form";
+import { trackEvent, type AnalyticsProductContext } from "@/lib/analytics";
 
 type EnquiryModalTriggerProps = {
   label?: string;
   buttonClassName?: string;
   formTitle?: string;
   formIntro?: string;
+  analyticsProduct?: AnalyticsProductContext;
+  analyticsPlacement?: string;
   formDefaults?: {
     loanType?: string;
     targetAmount?: string;
@@ -25,6 +28,8 @@ export function EnquiryModalTrigger({
   buttonClassName = "button-ghost",
   formTitle = "Tell us what you need",
   formIntro = "Use this short form to send your enquiry directly to Pronto Capital.",
+  analyticsProduct,
+  analyticsPlacement = "modal",
   formDefaults,
   lockLoanType = false
 }: EnquiryModalTriggerProps) {
@@ -109,13 +114,22 @@ export function EnquiryModalTrigger({
     }, 0);
   }
 
+  function openModal() {
+    trackEvent("click_apply", {
+      placement: analyticsPlacement,
+      ...(analyticsProduct?.product_id ? { product_id: analyticsProduct.product_id } : {}),
+      ...(analyticsProduct?.product_name ? { product_name: analyticsProduct.product_name } : {})
+    });
+    setIsOpen(true);
+  }
+
   return (
     <>
       <button
         ref={triggerRef}
         type="button"
         className={buttonClassName}
-        onClick={() => setIsOpen(true)}
+        onClick={openModal}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
@@ -155,6 +169,8 @@ export function EnquiryModalTrigger({
                   intro={formIntro}
                   submitLabel="Send enquiry"
                   className="modal-enquiry-form"
+                  analyticsProduct={analyticsProduct}
+                  analyticsPlacement={analyticsPlacement}
                   defaults={formDefaults}
                   lockLoanType={lockLoanType}
                 />
