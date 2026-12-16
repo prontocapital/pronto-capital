@@ -39,8 +39,8 @@ export default async function FaqPage() {
             <p className="eyebrow eyebrow-light">Frequently Asked Questions</p>
             <h1 className="section-title">Straight answers before you start the application.</h1>
             <p className="lede">
-              These sample answers cover speed, security, documents, approvals, and what to expect
-              before you move into a full Pronto Capital enquiry.
+              Answers about response times, products, security, documents, charges, repayments, and
+              how to contact the Pronto Capital team.
             </p>
             <div className="hero-actions">
               <Link className="button" href="/#calculator">
@@ -56,14 +56,18 @@ export default async function FaqPage() {
         <div className="shell">
           <div className="section-heading">
             <p className="eyebrow">FAQ library</p>
-            <h2 className="section-title">Sample questions clients often ask first.</h2>
+            <h2 className="section-title">Common questions before you apply.</h2>
           </div>
 
           <div className="faq-grid">
             {faqItems.map((item) => (
               <article key={item.question} className="panel faq-card">
                 <h3>{item.question}</h3>
-                <p className="feature-copy">{item.answer}</p>
+                {item.answer.split("\n\n").map((paragraph) => (
+                  <p className="feature-copy" key={paragraph}>
+                    {paragraph}
+                  </p>
+                ))}
               </article>
             ))}
           </div>
@@ -73,25 +77,27 @@ export default async function FaqPage() {
       <section className="section section-band">
         <div className="shell split-panel">
           <div className="panel panel-brand">
-            <p className="eyebrow">Still unsure?</p>
-            <h2 className="section-title">The calculator and enquiry form do the next part.</h2>
+            <p className="eyebrow">Next step</p>
+            <h2 className="section-title">Still have a question?</h2>
             <p className="lede">
-              Once the common questions are clear, the easiest next step is to choose a product and
-              send a guided enquiry with the basics already in mind.
+              Choose a loan product, review the information available, or contact the Pronto Capital
+              team for guidance on the next step.
             </p>
           </div>
 
           <div className="panel panel-outline">
-            <p className="eyebrow">Next steps</p>
-            <h3>Pick a product, check the estimate, then apply.</h3>
+            <p className="eyebrow">Helpful links</p>
+            <h3>Explore the options or talk to the team.</h3>
             <p className="feature-copy">
-              Final terms always depend on valuation, affordability, documentation, and approval,
-              but the first step should still feel clear and manageable.
+              All loan applications are subject to the applicable documentation, affordability
+              assessment, valuation where required, and final approval. Product availability and
+              terms depend on the specific facility offered.
             </p>
             <div className="hero-actions">
               <Link className="button" href="/products">
-                Compare loan products
+                Explore loan products
               </Link>
+              <span aria-hidden="true">|</span>
               <Link className="button-ghost" href="/contact">
                 Contact Pronto Capital
               </Link>

@@ -259,6 +259,15 @@ async function migrate() {
     );
   }
 
+  // FAQ copy is maintained in source and should be refreshed on every migration.
+  await query(
+    `insert into public.website_content (key, payload, updated_at)
+     values ('faqs', $1::jsonb, $2)
+     on conflict (key) do update
+     set payload = excluded.payload, updated_at = excluded.updated_at`,
+    [JSON.stringify(faqItems), siteCopyUpdatedAt]
+  );
+
   const charges = await query<{ count: string }>(
     "select count(*)::text as count from public.charges"
   );

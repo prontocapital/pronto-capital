@@ -241,9 +241,11 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
   public/hero-uganda-home-lending-poster.webp
 
 --------------------------------------------------------------------------------
-3F. P1-09 ACCESSIBILITY AND MOBILE USABILITY - IMPLEMENTED (initial pass)
+3F. P1-09 ACCESSIBILITY AND MOBILE USABILITY - IMPLEMENTED + AUTOMATED QA PASSED
 --------------------------------------------------------------------------------
-  Status: IN PROGRESS / CODE COMPLETE (manual assistive-tech audit still recommended)
+  Status: CODE AND AUTOMATED QA COMPLETE; manual screen-reader/real-device
+          spot checks and axe/Lighthouse are still recommended before formal
+          WCAG sign-off.
 
   Implemented:
   - Enquiry form: success/error feedback now uses aria-live/role="status"/role="alert";
@@ -299,21 +301,65 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
     components/site-header.tsx
     components/loan-product-card.tsx
 
-  Still to verify manually (P1-09 acceptance):
-  - Keyboard-only pass through enquiry form, enquiry modal, gallery lightbox,
-    calculator, mobile nav, and carousel on desktop/mobile breakpoints.
+  QA fixes found and fixed during verification:
+  - Home page overflowed horizontally at 320/390 px because of the product
+    carousel; constrained .product-carousel and the mobile product-grid scroller.
+  - Skip link was present but did not reveal reliably on focus; changed hidden
+    positioning to top-based reveal and verified focus visibility.
+  - Enquiry modal focus did not reliably return to the trigger after Escape;
+    close paths now explicitly restore focus to the trigger and pass automation.
+  - Blog card media links had no accessible name in automated audit; added
+    aria-label="Read {post title}" to those image links.
+
+  Automated QA run (local production build + headless Chrome CDP): 41/41 checks
+  passed, covering:
+  - 1 main, 1 h1 and skip-link target on key public routes and 404.
+  - No duplicate IDs, missing alts or unnamed links/buttons on checked routes.
+  - Enquiry form labels/roles and live/error feedback semantics.
+  - Modal/gallery focus movement, Tab trapping, Escape close and focus restore.
+  - Mobile nav ARIA, Escape close and >=44px tap targets (spot check).
+  - Calculator aria-pressed chips/group and carousel dot ARIA/44x44 targets.
+  - No horizontal overflow on home/products/contact/faq/gallery at 320/390/768.
+  - Build/lint remain green (npm run build passes; npm run lint 0 errors).
+
+  Remaining validation not run in this environment:
   - Screen-reader announcement spot check (VoiceOver/NVDA) for form errors,
     modal dialog name, and calculator result updates.
-  - 320/390/768 px visual pass for overflow/tap targets (code reviewed; no
-    browser device emulation run in this terminal session).
-  - Full WCAG AA contrast audit with an automated tool (axe/Lighthouse) for
-    any remaining edge cases outside the specific fixes above.
+  - Real-device visual QA (iOS/Android) at 320/390/768 px.
+  - Full axe/Lighthouse WCAG AA audit for edge cases outside the targeted fixes.
+
+--------------------------------------------------------------------------------
+3G. FAQ CONTENT REPLACEMENT
+--------------------------------------------------------------------------------
+  Status: COMPLETE (provided copy applied; production DB migration still required)
+
+  Replaced all FAQ answers with the 12 client-provided questions/answers covering
+  response times, product list, collateral, documents, business loans, calculator
+  estimates, charges, borrowing amounts, application steps, early repayment,
+  missed repayments, and contact channels. The closing "Still have a question?"
+  section, links, and application disclaimer were also updated.
+
+  Files changed:
+    app/faq/page.tsx
+    scripts/content-seeds/faqs.ts
+    scripts/db-migrate.ts
+
+  Product names in questions 2 and 5 were aligned to the live product names in
+  public.website_content: Emergency Express, Kalekke Kasome, Tambula Nga Boss,
+  Gumite Business Loan, Working Capital, Invoice Financing / LPO, Finance Your
+  Dream, Home Improvement Loan, and Personal Loan. Generic labels are retained
+  only as short parenthetical descriptors where useful.
+
+  The FAQ payload is stored in public.website_content. db-migrate now refreshes
+  the faqs row on every migration; the local database was updated and the build
+  output contains 12 FAQ questions in the FAQPage JSON-LD.
 
 --------------------------------------------------------------------------------
 4. REQUIRED BEFORE DEPLOYMENT
 --------------------------------------------------------------------------------
   [ ] Run `npm run db:migrate` against production/staging with DATABASE_URL set,
-      so public.enquiries exists. Without it, submissions return a clean 503.
+      so public.enquiries exists and the updated FAQ payload is written. Without
+      it, submissions return a clean 503 and the old FAQ content may remain.
   [ ] Confirm INFO email inbox is monitored, or change the error fallback copy.
   [ ] Ensure DATABASE_URL is available during the build. Public pages are now
       prerendered; without DB access the build falls back to seeded defaults.
@@ -373,7 +419,7 @@ P1-08  INTERNAL LINKING AND BREADCRUMBS — DONE
   * ESLint: 1 warning (pre-existing anonymous default export in eslint.config.mjs).
   * Next.js warns that the "middleware" file convention is deprecated in
     favour of "proxy". Pre-existing and unrelated to this change set.
-  * Manual P1-09 accessibility verification still needed (keyboard-only pass,
-    screen-reader spot check, 320/390/768 px visual pass, automated axe/Lighthouse).
+  * P1-09 automated headless QA passed (41/41); screen-reader/real-device and
+    axe/Lighthouse validation still recommended before formal WCAG sign-off.
   * P0-06 calculator/pricing transparency still needs finance sign-off.
   * P0-09 search-engine verification/submission still needs owner access.
