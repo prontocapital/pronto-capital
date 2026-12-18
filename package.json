@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "validate": "npm run lint && npm run build",
     "db:migrate": "tsx scripts/db-migrate.ts",
-    "admin:set-password": "tsx scripts/admin-set-password.ts"
+    "admin:set-password": "tsx scripts/admin-set-password.ts",
+    "analytics:gtm": "tsx scripts/gtm-setup.ts",
+    "analytics:ga4": "tsx scripts/ga4-key-event.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

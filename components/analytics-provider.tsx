@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import {
   ANALYTICS_CONSENT_EVENT,
   applyAnalyticsConsent,
@@ -10,18 +9,12 @@ import {
   type AnalyticsEventName
 } from "@/lib/analytics";
 
+// page_view is intentionally not pushed here: the GA4 tag already inside GTM
+// sends it, including history changes via enhanced measurement. Adding another
+// push would duplicate page views.
 const DATA_ATTRIBUTE_EVENTS: AnalyticsEventName[] = ["click_whatsapp"];
 
 export function AnalyticsProvider() {
-  const pathname = usePathname();
-  const lastPathRef = useRef(pathname);
-
-  useEffect(() => {
-    if (lastPathRef.current === pathname) return;
-    lastPathRef.current = pathname;
-    trackEvent("page_view");
-  }, [pathname]);
-
   useEffect(() => {
     initAnalytics();
 

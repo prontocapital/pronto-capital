@@ -1,0 +1,180 @@
+PRONTO CAPITAL — GTM / GA4 SETUP FOR CONSENTED ANALYTICS
+Date: 16 December 2026
+
+--------------------------------------------------------------------------------
+1. CURRENT STATE
+--------------------------------------------------------------------------------
+The site code is complete. It loads GTM-MNB5TM5F only after a visitor accepts
+analytics in the consent banner and pushes these events into dataLayer:
+
+  view_product, calculator_start, calculator_complete, click_apply,
+  click_whatsapp, form_start, form_submit, lead_success
+
+page_view is deliberately NOT pushed by site code. The GA4 tag already inside
+the container sends page_view, including history changes through enhanced
+measurement. Adding a second page_view tag would duplicate hits.
+
+The payloads contain only product_id, product_name, placement, form, page_path
+and device_class. No name, email, phone, message, target amount, repayment
+period or other form content is sent.
+
+The public GTM container contains the GA4 measurement ID G-SR1LYVVRT7 and has
+enhanced measurement enabled, including history events. Its conversion-marking
+rules currently cover close_convert_lead, qualify_lead and purchase. It does not
+currently mark lead_success, so that still has to be added in GA4.
+
+--------------------------------------------------------------------------------
+2. WHY THE REMAINING WORK IS NOT YET APPLIED
+--------------------------------------------------------------------------------
+This machine has Google credentials, but the current tokens do not have the
+required scopes. Requests to both the GTM API and the GA4 Admin API return
+"Request had insufficient authentication scopes". No tags, triggers, variables
+or key events have been created or published.
+
+Nothing has been published. Everything below is a draft-only change until you
+explicitly publish the GTM workspace and run the key-event script with --apply.
+
+--------------------------------------------------------------------------------
+3. AUTOMATED SETUP (preferred)
+--------------------------------------------------------------------------------
+Step 1 — re-authenticate with the required scopes
+
+Run this in a browser-enabled terminal. Sign in with the Google account that
+has Editor access to the GTM container and the GA4 property:
+
+  gcloud auth application-default login \
+    --scopes=https://www.googleapis.com/auth/cloud-platform,\
+  https://www.googleapis.com/auth/tagmanager.readonly,\
+  https://www.googleapis.com/auth/tagmanager.edit.containers,\
+  https://www.googleapis.com/auth/tagmanager.manage.accounts,\
+  https://www.googleapis.com/auth/analytics.readonly,\
+  https://www.googleapis.com/auth/analytics.edit
+
+Step 2 — dry run the GTM setup
+
+  cd /Users/mac/pronto-capital
+  npm run analytics:gtm
+
+This finds GTM-MNB5TM5F, identifies the existing GA4/Google Tag, and prints the
+six data layer variables, eight custom event triggers and eight GA4 Event tags
+it plans. It makes no changes. (Dry run also needs GTM read scopes.)
+
+Step 3 — apply the GTM setup
+
+  npm run analytics:gtm -- --apply
+
+This creates only missing variables and triggers in a GTM workspace. It is
+idempotent and never publishes. GA4 Event tag creation is intentionally
+manual-first because GTM tag types vary by container; create the eight GA4
+Event tags using the UI checklist below, or run
+`npm run analytics:gtm -- --apply --with-tags` only after reviewing the draft.
+
+If it cannot identify the existing GA4 tag, set the exact tag name first:
+
+  GTM_CONFIG_TAG_NAME="Google Tag" npm run analytics:gtm -- --apply
+
+Step 4 — mark lead_success as a GA4 key event
+
+Dry run:
+
+  npm run analytics:ga4
+
+Apply:
+
+  npm run analytics:ga4 -- --apply
+
+The script finds the property by matching G-SR1LYVVRT7 in its web data stream,
+then creates the key event with counting method ONCE_PER_EVENT. If you already
+know the numeric property ID, you can bypass discovery:
+
+  GA4_PROPERTY_ID=123456789 npm run analytics:ga4 -- --apply
+
+Step 5 — review and publish
+
+  * Open GTM, confirm the draft changes in the workspace.
+  * Run GTM Preview and check that each event fires with its parameters.
+  * Publish the GTM workspace only after the preview looks correct.
+  * Confirm in GA4 Admin > Events that lead_success is marked as a key event.
+
+--------------------------------------------------------------------------------
+4. MANUAL UI FALLBACK
+--------------------------------------------------------------------------------
+If API access cannot be granted, do this in the GTM UI.
+
+A. Variables — create these Data Layer Variables:
+  DLV - product_id       Data layer variable name: product_id
+  DLV - product_name     Data layer variable name: product_name
+  DLV - placement        Data layer variable name: placement
+  DLV - form             Data layer variable name: form
+  DLV - page_path        Data layer variable name: page_path
+  DLV - device_class     Data layer variable name: device_class
+
+B. Triggers — create Custom Event triggers. Trigger name and Event name:
+  Custom Event - view_product             view_product
+  Custom Event - calculator_start         calculator_start
+  Custom Event - calculator_complete      calculator_complete
+  Custom Event - click_apply              click_apply
+  Custom Event - click_whatsapp           click_whatsapp
+  Custom Event - form_start               form_start
+  Custom Event - form_submit              form_submit
+  Custom Event - lead_success             lead_success
+
+  Do not create a custom trigger/tag for page_view. It is already handled by
+  the GA4 tag inside the container.
+
+C. Tags — create one GA4 Event tag per trigger:
+  Name:              GA4 Event - <event name>
+  Configuration Tag: the existing GA4 Configuration / Google Tag for
+                     G-SR1LYVVRT7
+  Event name:        {{Event}}
+  Trigger:           the matching Custom Event - <event name>
+  Firing option:     Once per event
+  Event parameters:  product_id    = {{DLV - product_id}}
+                     product_name  = {{DLV - product_name}}
+                     placement     = {{DLV - placement}}
+                     form          = {{DLV - form}}
+                     page_path     = {{DLV - page_path}}
+                     device_class  = {{DLV - device_class}}
+
+D. GA4 key event:
+  GA4 Admin > Events > lead_success > Mark as key event.
+  Counting method: Once per event.
+
+E. Publish the GTM workspace after previewing.
+
+--------------------------------------------------------------------------------
+5. VERIFICATION CHECKLIST
+--------------------------------------------------------------------------------
+[ ] GTM Preview connected to https://www.prontocapital.ug after deploy.
+[ ] Accept analytics in the consent banner on the preview session.
+[ ] Load a product page: view_product appears with product_id and
+    product_name; only one page_view is sent.
+[ ] Use the calculator: calculator_start fires once; calculator_complete fires
+    after the result settles; neither sends an amount.
+[ ] Click Apply on a product card and on a product page: click_apply appears
+    with placement product-card / product-page and the product context.
+[ ] Click a WhatsApp link: click_whatsapp appears with placement
+    floating-button or contact-page.
+[ ] Focus/change an enquiry form: form_start appears once.
+[ ] Submit a valid enquiry: form_submit then lead_success appear. Confirm that
+    no name, email, phone, message, amount or repayment period is present in
+    any payload.
+[ ] GA4 DebugView shows the same event names and parameters.
+[ ] GA4 Admin > Events shows lead_success as a key event.
+[ ] Decline analytics on a fresh browser: no GTM script loads and dataLayer
+    receives no events.
+[ ] Privacy policy section 14 still matches the live behaviour, subject to
+    legal sign-off under P0-05.
+
+--------------------------------------------------------------------------------
+6. NOTES
+--------------------------------------------------------------------------------
+* Scripts create draft entities only. Publishing is a deliberate manual step.
+* The scripts never send form values or PII to Google.
+* No API credentials or tokens are stored in the repository. The scripts read
+  GOOGLE_ACCESS_TOKEN when supplied, otherwise they call gcloud.
+* The npm commands are:
+    npm run analytics:gtm
+    npm run analytics:gtm -- --apply
+    npm run analytics:ga4
+    npm run analytics:ga4 -- --apply
